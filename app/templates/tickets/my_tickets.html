@@ -121,8 +121,12 @@
                             </td>
                             <td>
                                 <div class="text-secondary">
-                                    {{ ticket.created_at.strftime('%d/%m/%Y') }}<br>
-                                    <small class="text-muted">{{ ticket.giorni_apertura }} giorni fa</small>
+                                    {{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}<br>
+                                    {% if ticket.closed_at %}
+                                        <small class="text-muted">Chiuso {{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                                    {% else %}
+                                        <small class="text-muted">{{ ticket.giorni_apertura }} giorni fa</small>
+                                    {% endif %}
                                 </div>
                             </td>
                         </tr>

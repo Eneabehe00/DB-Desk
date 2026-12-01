@@ -76,7 +76,29 @@ def create_app(config_name='default'):
     app.register_blueprint(magazzino_bp, url_prefix='/magazzino')
     app.register_blueprint(macchine_bp, url_prefix='/macchine')
     app.register_blueprint(fogli_tecnici_bp, url_prefix='/fogli-tecnici')
-    
+
+    # 413 viene sollevato prima del routing: serve handler a livello app
+    from werkzeug.exceptions import RequestEntityTooLarge
+    from flask import request, flash, redirect, url_for, jsonify
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def handle_request_entity_too_large(e):
+        max_mb = int(app.config.get('MAX_CONTENT_LENGTH', 0) / (1024 * 1024)) or 100
+        msg = (
+            f'Caricamento troppo grande (limite {max_mb} MB per richiesta). '
+            'Prova a caricare meno file alla volta o file più piccoli.'
+        )
+        wants_json = (
+            request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            or request.accept_mimetypes.best_match(['application/json', 'text/html']) == 'application/json'
+        )
+        if wants_json:
+            return jsonify({'success': False, 'error': msg}), 413
+        flash(msg, 'error')
+        category = request.form.get('category') or request.args.get('category') or 'manuali'
+        dest_path = request.form.get('dest_path') or ''
+        return redirect(url_for('docs.index', category=category, path=dest_path)), 413
+
     # Crea le tabelle del database
     with app.app_context():
         # Assicurati che le cartelle di upload esistano
@@ -92,6 +114,7 @@ def create_app(config_name='default'):
         db.create_all()
         _ensure_ticket_report_columns()
         _ensure_fogli_tecnici_columns()
+        _ensure_cliente_anagrafica_columns()
         
         # Avvia lo scheduler per l'import email automatico
         from app.services.scheduler import email_scheduler
@@ -169,3 +192,41 @@ def _ensure_fogli_tecnici_columns():
     with db.engine.begin() as connection:
         for statement in alter_statements:
             connection.execute(text(statement))
+
+def _ensure_cliente_anagrafica_columns():
+    """Aggiunge campi anagrafica punto vendita senza migrazioni."""
+    inspector = inspect(db.engine)
+    if 'clienti' not in inspector.get_table_names():
+        return
+
+    existing_columns = {col['name'] for col in inspector.get_columns('clienti')}
+    alter_statements = []
+
+    if 'pec' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN pec VARCHAR(120) NULL")
+    if 'telefono_2' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN telefono_2 VARCHAR(20) NULL")
+    if 'cellulare_2' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN cellulare_2 VARCHAR(20) NULL")
+    if 'cellulare_3' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN cellulare_3 VARCHAR(20) NULL")
+    if 'referente' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN referente VARCHAR(120) NULL")
+    if 'codice_punto_vendita' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN codice_punto_vendita VARCHAR(50) NULL")
+    if 'tipo_contratto' not in existing_columns:
+        alter_statements.append(
+            "ALTER TABLE clienti ADD COLUMN tipo_contratto VARCHAR(40) NOT NULL DEFAULT 'Nessun contratto'"
+        )
+    if 'fascia_oraria_inizio' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN fascia_oraria_inizio TIME NULL")
+    if 'fascia_oraria_fine' not in existing_columns:
+        alter_statements.append("ALTER TABLE clienti ADD COLUMN fascia_oraria_fine TIME NULL")
+
+    if not alter_statements:
+        return
+
+    with db.engine.begin() as connection:
+        for statement in alter_statements:
+            connection.execute(text(statement))
+

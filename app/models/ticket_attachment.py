@@ -20,6 +20,16 @@ class TicketAttachment(db.Model):
     def file_path(self, app_config):
         return os.path.join(app_config['ATTACHMENTS_FOLDER'], self.stored_filename)
 
+    @property
+    def is_image(self):
+        content_type = (self.content_type or '').lower()
+        if content_type.startswith('image/'):
+            return True
+        ext = (self.filename or self.stored_filename or '').rsplit('.', 1)
+        return len(ext) == 2 and ext[1].lower() in {
+            'png', 'jpg', 'jpeg', 'gif', 'bmp', 'tif', 'tiff', 'webp'
+        }
+
     def __repr__(self):
         return f'<TicketAttachment {self.filename} (ticket {self.ticket_id})>'
 

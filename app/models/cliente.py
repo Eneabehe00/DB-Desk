@@ -12,16 +12,27 @@ class Cliente(db.Model):
     
     # Dati di contatto
     email = db.Column(db.String(120), nullable=False)
+    pec = db.Column(db.String(120))
     telefono = db.Column(db.String(20))
     cellulare = db.Column(db.String(20))
+    cellulare_2 = db.Column(db.String(20))
+    cellulare_3 = db.Column(db.String(20))
+    telefono_2 = db.Column(db.String(20))
+    referente = db.Column(db.String(120))
     
-    # Indirizzo
+    # Indirizzo / punto vendita
+    codice_punto_vendita = db.Column(db.String(50), index=True)
     indirizzo = db.Column(db.String(200))
     citta = db.Column(db.String(100))
     cap = db.Column(db.String(10))
     provincia = db.Column(db.String(2))
     paese = db.Column(db.String(100), default='Italia')
     
+    # Contratto assistenza
+    tipo_contratto = db.Column(db.String(40), default='Nessun contratto', nullable=False)
+    fascia_oraria_inizio = db.Column(db.Time)
+    fascia_oraria_fine = db.Column(db.Time)
+
     # Informazioni aggiuntive
     settore = db.Column(db.String(100))  # Settore di attività
     note = db.Column(db.Text)
@@ -71,8 +82,36 @@ class Cliente(db.Model):
     
     @property
     def ticket_aperti(self):
-        """Numero di ticket aperti del cliente"""
-        return self.tickets.filter_by(stato='aperto').count()
+        """Numero di ticket ancora aperti del cliente"""
+        from app.models.ticket import Ticket
+        return self.tickets.filter(
+            Ticket.stato.in_(['Aperto', 'In Lavorazione', 'In Attesa Cliente'])
+        ).count()
+
+    @property
+    def cellulari(self):
+        """Fino a 3 numeri di cellulare compilati"""
+        return [n for n in (self.cellulare, self.cellulare_2, self.cellulare_3) if n]
+
+    @property
+    def telefono_principale(self):
+        """Primo recapito telefonico disponibile"""
+        if self.cellulari:
+            return self.cellulari[0]
+        return self.telefono or self.telefono_2 or ''
+
+    @property
+    def ha_contratto(self):
+        return bool(self.tipo_contratto) and self.tipo_contratto != 'Nessun contratto'
+
+    @property
+    def fascia_oraria_label(self):
+        """Fascia oraria coperta dal contratto, es. 08:00 - 18:00"""
+        inizio = self.fascia_oraria_inizio.strftime('%H:%M') if self.fascia_oraria_inizio else ''
+        fine = self.fascia_oraria_fine.strftime('%H:%M') if self.fascia_oraria_fine else ''
+        if inizio and fine:
+            return f"{inizio} - {fine}"
+        return inizio or fine or ''
     
     def __repr__(self):
         return f'<Cliente {self.ragione_sociale}>'
@@ -85,9 +124,17 @@ class Cliente(db.Model):
             'codice_fiscale': self.codice_fiscale,
             'partita_iva': self.partita_iva,
             'email': self.email,
+            'pec': self.pec,
             'telefono': self.telefono,
             'cellulare': self.cellulare,
+            'cellulare_2': self.cellulare_2,
+            'cellulare_3': self.cellulare_3,
+            'telefono_2': self.telefono_2,
+            'referente': self.referente,
+            'codice_punto_vendita': self.codice_punto_vendita,
             'indirizzo_completo': self.indirizzo_completo,
+            'tipo_contratto': self.tipo_contratto,
+            'fascia_oraria': self.fascia_oraria_label,
             'settore': self.settore,
             'note': self.note,
             'is_active': self.is_active,

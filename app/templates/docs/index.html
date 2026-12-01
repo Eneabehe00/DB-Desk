@@ -204,10 +204,16 @@
 <div class="container-fluid p-0">
   <!-- Action Bar: Upload Button & Search -->
   <div class="docs-action-bar">
-    <button class="btn btn-new-doc" data-bs-toggle="modal" data-bs-target="#uploadModal">
-      <i class="bi bi-plus-circle-fill"></i>
-      <span>Nuovo Documento</span>
-    </button>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <button class="btn btn-new-doc" data-bs-toggle="modal" data-bs-target="#uploadModal">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>Nuovo Documento</span>
+      </button>
+      <button class="btn btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#createFolderModal">
+        <i class="bi bi-folder-plus me-1"></i>
+        Nuova cartella
+      </button>
+    </div>
 
     <div class="search-container">
       <form method="get" action="{{ url_for('docs.index') }}">
@@ -390,17 +396,25 @@
         </div>
         <div class="modal-body p-4">
           <div class="mb-4">
-            <label class="form-label fw-semibold mb-2">Destinazione (Argomento)</label>
-            <div class="row g-2">
+            <label class="form-label fw-semibold mb-2">Sezione (Argomento)</label>
+            <div class="row g-2" id="uploadCategoryGroup">
               {% for c in categories %}
               <div class="col-6 col-sm-4">
-                <input type="radio" class="btn-check" name="category" id="cat-{{ c }}" value="{{ c }}" {% if c == category %}checked{% endif %} required>
+                <input type="radio" class="btn-check upload-category-radio" name="category" id="cat-{{ c }}" value="{{ c }}" {% if c == category %}checked{% endif %} required>
                 <label class="btn btn-outline-light text-dark w-100 border text-capitalize py-2" for="cat-{{ c }}">
                   {{ c }}
                 </label>
               </div>
               {% endfor %}
             </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold mb-2" for="destPathSelect">Cartella di destinazione</label>
+            <select class="form-select" name="dest_path" id="destPathSelect">
+              <option value="">Radice della sezione</option>
+            </select>
+            <div class="form-text">I file e le sottocartelle verranno caricati qui dentro.</div>
           </div>
 
           <div class="mb-0">
@@ -410,13 +424,29 @@
                 <div class="mb-3">
                   <i class="bi bi-cloud-upload fs-1 text-primary opacity-50"></i>
                 </div>
-                <h6 class="fw-bold mb-2">Trascina i file qui o clicca per sfogliare</h6>
-                <p class="text-muted small mb-0">Supporta file multipli, intere cartelle e archivi ZIP/TAR</p>
-                <button type="button" class="btn btn-sm btn-primary mt-3 px-4 rounded-pill" onclick="document.getElementById('fileInput').click()">
-                  Seleziona File
-                </button>
+                <h6 class="fw-bold mb-2">Trascina i file qui o scegli dal disco</h6>
+                <p class="text-muted small mb-0">Supporta file multipli, intere cartelle e archivi ZIP/TAR (max {{ max_upload_mb }} MB per batch)</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                  <button type="button" class="btn btn-sm btn-primary px-4 rounded-pill" onclick="document.getElementById('fileInput').click()">
+                    <i class="bi bi-file-earmark me-1"></i>Seleziona file
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-primary px-4 rounded-pill" onclick="document.getElementById('folderInput').click()">
+                    <i class="bi bi-folder me-1"></i>Seleziona cartella
+                  </button>
+                </div>
               </div>
-              <input type="file" id="fileInput" name="files" class="d-none" multiple webkitdirectory />
+              <input type="file" id="fileInput" class="d-none" multiple />
+              <input type="file" id="folderInput" class="d-none" multiple webkitdirectory directory />
+            </div>
+          </div>
+
+          <div id="uploadProgress" class="mt-3" style="display: none;">
+            <div class="d-flex justify-content-between small mb-1">
+              <span id="uploadProgressLabel">Caricamento...</span>
+              <span id="uploadProgressPct">0%</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar" id="uploadProgressBar" role="progressbar" style="width: 0%"></div>
             </div>
           </div>
 
@@ -432,6 +462,47 @@
           <button type="submit" class="btn btn-primary px-5 rounded-pill" id="uploadBtn" disabled>
             Inizia Caricamento <span id="fileCount"></span>
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nuova cartella -->
+<div class="modal fade" id="createFolderModal" tabindex="-1" aria-labelledby="createFolderModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <form method="post" action="{{ url_for('docs.create_folder') }}" id="createFolderForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="createFolderModalLabel">
+            <i class="bi bi-folder-plus text-primary me-2"></i>Nuova cartella
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold mb-2">Sezione</label>
+            <select class="form-select" name="category" id="createFolderCategory" required>
+              {% for c in categories %}
+              <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold mb-2" for="createFolderParent">Dentro la cartella</label>
+            <select class="form-select" name="parent_path" id="createFolderParent">
+              <option value="">Radice della sezione</option>
+            </select>
+          </div>
+          <div class="mb-0">
+            <label class="form-label fw-semibold mb-2" for="createFolderName">Nome cartella</label>
+            <input type="text" class="form-control" name="folder_name" id="createFolderName" required maxlength="120" placeholder="Es. ManualeDFS" />
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-4 pt-0">
+          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Annulla</button>
+          <button type="submit" class="btn btn-primary px-4 rounded-pill">Crea cartella</button>
         </div>
       </form>
     </div>
@@ -532,17 +603,82 @@
 </div>
 
 <script>
-  // File upload management
+  const foldersByCategory = {{ folders_by_category|tojson }};
+  const currentDocsPath = {{ (current_path or '')|tojson }};
+  const currentDocsCategory = {{ category|tojson }};
+  const maxUploadBytes = {{ (max_upload_mb|default(100)) * 1024 * 1024 }};
+  const csrfToken = {{ csrf_token()|tojson }};
+
   let selectedFiles = [];
 
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
+  const folderInput = document.getElementById('folderInput');
   const fileList = document.getElementById('fileList');
   const selectedFilesDiv = document.getElementById('selectedFiles');
   const uploadBtn = document.getElementById('uploadBtn');
   const fileCount = document.getElementById('fileCount');
+  const destPathSelect = document.getElementById('destPathSelect');
+  const createFolderParent = document.getElementById('createFolderParent');
+  const createFolderCategory = document.getElementById('createFolderCategory');
 
-  // Drag and drop event handlers
+  function getSelectedUploadCategory() {
+    const checked = document.querySelector('input[name="category"]:checked');
+    return checked ? checked.value : currentDocsCategory;
+  }
+
+  function populateFolderSelect(selectEl, category, preferredPath) {
+    const folders = foldersByCategory[category] || [];
+    const previous = preferredPath !== undefined ? preferredPath : selectEl.value;
+    selectEl.innerHTML = '<option value="">Radice della sezione</option>';
+    folders.forEach((folder) => {
+      const opt = document.createElement('option');
+      opt.value = folder;
+      opt.textContent = folder;
+      selectEl.appendChild(opt);
+    });
+    if (previous && [...selectEl.options].some(o => o.value === previous)) {
+      selectEl.value = previous;
+    } else {
+      selectEl.value = '';
+    }
+  }
+
+  function refreshDestSelectors(preferredPath) {
+    const cat = getSelectedUploadCategory();
+    populateFolderSelect(destPathSelect, cat, preferredPath);
+    const createCat = createFolderCategory ? createFolderCategory.value : cat;
+    populateFolderSelect(createFolderParent, createCat, preferredPath);
+  }
+
+  // Init selectors with current location
+  refreshDestSelectors(currentDocsPath);
+
+  document.querySelectorAll('.upload-category-radio').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      refreshDestSelectors('');
+    });
+  });
+
+  if (createFolderCategory) {
+    createFolderCategory.addEventListener('change', () => {
+      populateFolderSelect(createFolderParent, createFolderCategory.value, '');
+    });
+  }
+
+  document.getElementById('uploadModal').addEventListener('show.bs.modal', () => {
+    const radio = document.querySelector(`input.upload-category-radio[value="${currentDocsCategory}"]`);
+    if (radio) radio.checked = true;
+    refreshDestSelectors(currentDocsPath);
+  });
+
+  document.getElementById('createFolderModal').addEventListener('show.bs.modal', () => {
+    if (createFolderCategory) {
+      createFolderCategory.value = currentDocsCategory;
+      populateFolderSelect(createFolderParent, currentDocsCategory, currentDocsPath);
+    }
+  });
+
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('dragover');
@@ -556,16 +692,14 @@
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.classList.remove('dragover');
-
     const items = e.dataTransfer.items;
     if (items) {
       handleItems(items);
     } else {
-      handleFiles(e.dataTransfer.files);
+      handleFiles(e.dataTransfer.files, false);
     }
   });
 
-  // Handle drag and drop of folders and files
   async function handleItems(items) {
     for (let i = 0; i < items.length; i++) {
       const item = items[i].webkitGetAsEntry();
@@ -576,7 +710,6 @@
     updateFileList();
   }
 
-  // Process directory entries recursively
   async function processEntry(entry, path) {
     if (entry.isFile) {
       const file = await getFileFromEntry(entry);
@@ -593,14 +726,12 @@
     }
   }
 
-  // Get file from entry
   function getFileFromEntry(entry) {
     return new Promise((resolve) => {
       entry.file(resolve);
     });
   }
 
-  // Read all entries from directory
   function readAllEntries(dirReader) {
     return new Promise((resolve) => {
       const entries = [];
@@ -618,35 +749,29 @@
     });
   }
 
-  // Handle direct file selection
-  function handleFiles(files) {
-    let folderName = null;
-
+  function handleFiles(files, replace) {
+    if (replace) selectedFiles = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       let relativePath = file.webkitRelativePath || file.name;
-
       if (!file.webkitRelativePath || !file.webkitRelativePath.includes('/')) {
-        // Se non è parte di una cartella, usiamo solo il nome
         relativePath = file.name;
       }
-
-      selectedFiles.push({
-        file: file,
-        relativePath: relativePath
-      });
+      selectedFiles.push({ file, relativePath });
     }
     updateFileList();
   }
 
-  // File input change handler
   fileInput.addEventListener('change', (e) => {
-    const files = e.target.files;
-    selectedFiles = [];
-    handleFiles(files);
+    handleFiles(e.target.files, false);
+    e.target.value = '';
   });
 
-  // Update file list display
+  folderInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files, false);
+    e.target.value = '';
+  });
+
   function updateFileList() {
     if (selectedFiles.length > 0) {
       fileList.style.display = 'block';
@@ -676,64 +801,147 @@
     }
   }
 
-  // Remove file from selection
   function removeFile(index) {
     selectedFiles.splice(index, 1);
     updateFileList();
   }
 
-  // Clear file selection
   function clearFileSelection() {
     selectedFiles = [];
-    fileInput.value = '';
+    if (fileInput) fileInput.value = '';
+    if (folderInput) folderInput.value = '';
     updateFileList();
+    const progress = document.getElementById('uploadProgress');
+    if (progress) progress.style.display = 'none';
   }
 
-  // Form submission handler
-  document.getElementById('uploadForm').addEventListener('submit', function(e) {
-    if (selectedFiles.length === 0) {
-      e.preventDefault();
-      return false;
+  function setUploadProgress(done, total, label) {
+    const wrap = document.getElementById('uploadProgress');
+    const bar = document.getElementById('uploadProgressBar');
+    const pctEl = document.getElementById('uploadProgressPct');
+    const labelEl = document.getElementById('uploadProgressLabel');
+    wrap.style.display = 'block';
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    bar.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    labelEl.textContent = label || `Caricati ${done} di ${total}`;
+  }
+
+  /** Spezza i file in batch sotto il limite di dimensione richiesta */
+  function buildBatches(items, maxBytes) {
+    const batches = [];
+    let current = [];
+    let currentSize = 0;
+    // lascia margine per multipart overhead
+    const limit = Math.max(1024 * 1024, Math.floor(maxBytes * 0.85));
+
+    for (const item of items) {
+      const size = item.file.size || 0;
+      if (size > limit) {
+        // file singolo troppo grande: lo mettiamo comunque da solo (fallirà con messaggio chiaro)
+        if (current.length) {
+          batches.push(current);
+          current = [];
+          currentSize = 0;
+        }
+        batches.push([item]);
+        continue;
+      }
+      if (current.length && currentSize + size > limit) {
+        batches.push(current);
+        current = [];
+        currentSize = 0;
+      }
+      current.push(item);
+      currentSize += size;
     }
+    if (current.length) batches.push(current);
+    return batches;
+  }
 
-    const formData = new FormData(this);
-    formData.delete('files'); 
-
-    selectedFiles.forEach((item) => {
-      const renamedFile = new File([item.file], item.relativePath, { type: item.file.type });
-      formData.append('files', renamedFile);
-    });
-
+  document.getElementById('uploadForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    uploadFiles(formData);
+    if (selectedFiles.length === 0) return;
+    uploadFilesBatched();
   });
 
-  // Upload files via AJAX
-  async function uploadFiles(formData) {
+  async function uploadFilesBatched() {
     uploadBtn.disabled = true;
     uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Caricamento in corso...';
 
-    try {
-      const response = await fetch('{{ url_for("docs.upload") }}', {
-        method: 'POST',
-        body: formData
-      });
+    const category = getSelectedUploadCategory();
+    const destPath = destPathSelect.value || '';
+    const batches = buildBatches(selectedFiles, maxUploadBytes);
+    const allErrors = [];
+    let uploadedCount = 0;
+    let redirectUrl = null;
+    let doneBatches = 0;
 
-      if (response.redirected) {
-        window.location.href = response.url;
+    setUploadProgress(0, selectedFiles.length, 'Avvio caricamento...');
+
+    try {
+      for (const batch of batches) {
+        const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
+        formData.append('category', category);
+        formData.append('dest_path', destPath);
+        batch.forEach((item) => {
+          formData.append('files', item.file, item.relativePath);
+        });
+
+        const response = await fetch('{{ url_for("docs.upload") }}', {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (_) {
+          result = null;
+        }
+
+        if (response.status === 413) {
+          allErrors.push(result?.error || `Batch troppo grande (limite ${Math.round(maxUploadBytes / (1024*1024))} MB).`);
+          break;
+        }
+
+        if (!response.ok || (result && result.success === false && !(result.uploaded || []).length)) {
+          if (result?.errors?.length) allErrors.push(...result.errors);
+          else if (result?.error) allErrors.push(result.error);
+          else allErrors.push('Errore durante il caricamento di un gruppo di file.');
+        } else if (result) {
+          uploadedCount += (result.uploaded || []).length;
+          if (result.errors?.length) allErrors.push(...result.errors);
+          if (result.redirect) redirectUrl = result.redirect;
+        }
+
+        doneBatches += 1;
+        const approxDone = Math.min(selectedFiles.length, uploadedCount || Math.round((doneBatches / batches.length) * selectedFiles.length));
+        setUploadProgress(approxDone, selectedFiles.length);
+      }
+
+      if (uploadedCount > 0 && redirectUrl) {
+        window.location.href = redirectUrl;
+        return;
+      }
+
+      if (allErrors.length) {
+        alert(allErrors.slice(0, 5).join('\n') + (allErrors.length > 5 ? `\n...e altri ${allErrors.length - 5} errori` : ''));
       } else {
-        const result = await response.text();
-        console.error('Upload failed:', result);
-        alert('Errore durante il caricamento. Riprova.');
-        uploadBtn.disabled = false;
-        uploadBtn.innerHTML = 'Inizia Caricamento <span id="fileCount">(' + selectedFiles.length + ')</span>';
+        alert('Nessun file valido caricato.');
       }
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Errore durante il caricamento. Riprova.');
-      uploadBtn.disabled = false;
-      uploadBtn.innerHTML = 'Inizia Caricamento';
+      alert('Errore di rete durante il caricamento. Riprova.');
     }
+
+    uploadBtn.disabled = false;
+    uploadBtn.innerHTML = 'Inizia Caricamento <span id="fileCount">(' + selectedFiles.length + ')</span>';
   }
 
   // Modal event handlers

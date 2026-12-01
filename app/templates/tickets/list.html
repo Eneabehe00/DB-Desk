@@ -71,124 +71,397 @@
 
 {% block content %}
 <div style="padding-bottom: 50px;">
-<!-- Filtri Modern -->
-<div class="filter-section-modern">
-    <div class="filter-header">
-        <h5>
-            <i class="bi bi-funnel"></i>
-            Filtri e Ricerca
-        </h5>
-        <div class="filter-action-buttons">
-            <a href="{{ url_for('tickets.new_ticket') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i>
-                Nuovo Ticket
-            </a>
-            <a href="{{ url_for('tickets.export_tickets') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-download"></i>
-                Esporta CSV
-            </a>
-        </div>
-    </div>
+
+<!-- Report PDF Drawer Laterale -->
+<div class="report-drawer" id="reportDrawer">
+    <!-- Tab segnalibro -->
+    <button class="report-drawer-tab" id="reportDrawerToggle">
+        <i class="bi bi-file-earmark-pdf"></i>
+        <span>Report PDF</span>
+    </button>
     
-    <form method="GET" id="filter-form">
-        <div class="filter-search-row">
-            <div class="filter-search-input">
-                {{ form.search(class="form-control", placeholder="Cerca ticket per numero, titolo, cliente...", id="search-input") }}
-            </div>
-            <button type="button" class="btn-toggle-filters" id="toggleFilters">
-                <i class="bi bi-sliders"></i>
-                <span>Filtri</span>
-                <span class="filters-count-badge" id="filtersCount" style="display: none;">0</span>
+    <!-- Contenuto drawer -->
+    <div class="report-drawer-content">
+        <div class="report-drawer-header">
+            <h6 class="mb-0">
+                <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                Report PDF Giornaliero
+            </h6>
+            <button class="report-drawer-close" id="reportDrawerClose">
+                <i class="bi bi-x-lg"></i>
             </button>
         </div>
-        
-        <div class="filter-advanced-section" id="advancedFilters">
-            <div class="filter-advanced-grid">
-                <div class="filter-field">
-                    {{ form.stato.label(class="form-label") }}
-                    {{ form.stato(class="form-select filter-select", id="stato-filter") }}
+        <div class="report-drawer-body">
+            <form method="GET" action="{{ url_for('tickets.export_report_pdf') }}" id="reportPdfForm">
+                <div class="mb-3">
+                    <label class="form-label">Tipo selezione date</label>
+                    <select class="form-select form-select-sm" name="date_mode" id="reportDateMode">
+                        <option value="single" {% if report_date_mode == 'single' %}selected{% endif %}>Giorno singolo</option>
+                        <option value="range" {% if report_date_mode == 'range' %}selected{% endif %}>Intervallo di date</option>
+                        <option value="multiple" {% if report_date_mode == 'multiple' %}selected{% endif %}>Date specifiche</option>
+                    </select>
                 </div>
-                
-                <div class="filter-field">
-                    {{ form.priorita.label(class="form-label") }}
-                    {{ form.priorita(class="form-select filter-select", id="priorita-filter") }}
+
+                <div class="mb-3 report-date-panel" id="reportDateSinglePanel" {% if report_date_mode != 'single' %}hidden{% endif %}>
+                    <label class="form-label">Data</label>
+                    <input type="date" class="form-control form-control-sm" name="date_single" id="reportDateSingle"
+                           value="{{ report_default_date_single }}">
                 </div>
-                
-                <div class="filter-field">
-                    {{ form.categoria.label(class="form-label") }}
-                    {{ form.categoria(class="form-select filter-select", id="categoria-filter") }}
+
+                <div class="mb-3 report-date-panel" id="reportDateRangePanel" {% if report_date_mode != 'range' %}hidden{% endif %}>
+                    <label class="form-label">Data da</label>
+                    <input type="date" class="form-control form-control-sm" name="date_from" id="reportDateFrom"
+                           value="{{ report_default_date_from }}">
+                    <label class="form-label mt-2">Data a</label>
+                    <input type="date" class="form-control form-control-sm" name="date_to" id="reportDateTo"
+                           value="{{ report_default_date_to }}">
                 </div>
-                
-                <div class="filter-field">
-                    {{ form.cliente.label(class="form-label") }}
-                    {{ form.cliente(class="form-select filter-select", id="cliente-filter") }}
+
+                <div class="mb-3 report-date-panel" id="reportDateMultiplePanel" {% if report_date_mode != 'multiple' %}hidden{% endif %}>
+                    <label class="form-label">Aggiungi data</label>
+                    <div class="d-flex gap-2">
+                        <input type="date" class="form-control form-control-sm" id="reportDatePicker">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="reportAddDateBtn">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="dates" id="reportDatesHidden"
+                           value="{{ report_selected_dates | join(',') }}">
+                    <div class="report-selected-dates mt-2" id="reportSelectedDates"></div>
+                    <div class="form-text">Seleziona i giorni precisi da includere nel report.</div>
                 </div>
-            </div>
-            
-            <div class="filter-actions">
-                <button type="button" class="btn-reset-filters" id="reset-filters">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Reset Filtri
+
+                <div class="mb-3">
+                    <label class="form-label">Filtro data</label>
+                    <select class="form-select form-select-sm" name="date_filter_type">
+                        <option value="closed_at" {% if report_date_filter_type == 'closed_at' %}selected{% endif %}>Data chiusura</option>
+                        <option value="ora_inizio_lavoro" {% if report_date_filter_type == 'ora_inizio_lavoro' %}selected{% endif %}>Data inizio ticket (ora inizio)</option>
+                        <option value="created_at" {% if report_date_filter_type == 'created_at' %}selected{% endif %}>Data apertura</option>
+                        <option value="updated_at" {% if report_date_filter_type == 'updated_at' %}selected{% endif %}>Data modifica</option>
+                        <option value="due_date" {% if report_date_filter_type == 'due_date' %}selected{% endif %}>Data intervento/scadenza</option>
+                        <option value="resolved_at" {% if report_date_filter_type == 'resolved_at' %}selected{% endif %}>Data risoluzione</option>
+                        <option value="all" {% if report_date_filter_type == 'all' %}selected{% endif %}>Tutte (creazione + modifica)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-danger btn-sm w-100">
+                    <i class="bi bi-file-earmark-arrow-down me-2"></i>
+                    Genera PDF
                 </button>
-            </div>
+            </form>
         </div>
-    </form>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">
-        <h5 class="card-title mb-0">
-            <i class="bi bi-file-earmark-pdf"></i>
-            Report Giornaliero Ticket Assegnati a Me (PDF)
-        </h5>
-    </div>
-    <div class="card-body">
-        <form method="GET" action="{{ url_for('tickets.export_report_pdf') }}" class="row g-3">
-            <div class="col-md-2">
-                <label class="form-label">Data da</label>
-                <input type="date" class="form-control" name="date_from" value="{{ report_default_date_from }}" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">Data a</label>
-                <input type="date" class="form-control" name="date_to" value="{{ report_default_date_to }}" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Filtro data</label>
-                <select class="form-select" name="date_filter_type">
-                    <option value="closed_at" {% if report_date_filter_type == 'closed_at' %}selected{% endif %}>Data chiusura</option>
-                    <option value="created_at" {% if report_date_filter_type == 'created_at' %}selected{% endif %}>Data apertura</option>
-                    <option value="updated_at" {% if report_date_filter_type == 'updated_at' %}selected{% endif %}>Data modifica</option>
-                    <option value="due_date" {% if report_date_filter_type == 'due_date' %}selected{% endif %}>Data intervento/scadenza</option>
-                    <option value="resolved_at" {% if report_date_filter_type == 'resolved_at' %}selected{% endif %}>Data risoluzione</option>
-                    <option value="all" {% if report_date_filter_type == 'all' %}selected{% endif %}>Tutte (creazione + modifica + altri eventi)</option>
-                </select>
-            </div>
-            <div class="col-md-7 d-flex align-items-end">
-                <div class="alert alert-info w-100 mb-0 py-2">
-                    Le sezioni <strong>B</strong> e <strong>C</strong> del PDF vengono compilate automaticamente
-                    dai campi ticket: <em>Criticita rilevate</em>, <em>Attivita non concluse</em>,
-                    <em>Data/Ora intervento stimato</em>.
-                </div>
-            </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <button type="submit" class="btn btn-danger w-100">
-                    <i class="bi bi-file-earmark-arrow-down"></i>
-                    Genera PDF e salva nei Documenti
-                </button>
-            </div>
-        </form>
     </div>
 </div>
 
-<!-- Lista ticket -->
+<style>
+/* Report Drawer Laterale */
+.report-drawer {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 1040;
+}
+
+.report-drawer-tab {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    padding: 0.75rem 0.5rem;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.report-drawer-tab:hover {
+    background: #bb2d3b;
+    padding-right: 0.75rem;
+}
+
+.report-drawer-tab i {
+    font-size: 1.25rem;
+}
+
+.report-drawer-content {
+    position: fixed;
+    right: -380px;
+    top: 0;
+    height: 100vh;
+    width: 380px;
+    background: white;
+    box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.report-drawer.open .report-drawer-content {
+    right: 0;
+}
+
+.report-drawer.open .report-drawer-tab {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.report-drawer-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fafbfc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.report-drawer-header h6 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.report-drawer-close {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.report-drawer-close:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.report-drawer-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.report-drawer-body .form-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 0.375rem;
+}
+
+.report-selected-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+}
+
+.report-date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+.report-date-chip button {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    padding: 0;
+    line-height: 1;
+}
+
+.report-date-chip button:hover {
+    color: #dc3545;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .report-drawer-content {
+        width: 100%;
+        right: -100%;
+    }
+    
+    .report-drawer-tab span {
+        display: none;
+    }
+    
+    .report-drawer-tab {
+        padding: 0.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const drawer = document.getElementById('reportDrawer');
+    const toggleBtn = document.getElementById('reportDrawerToggle');
+    const closeBtn = document.getElementById('reportDrawerClose');
+    const reportForm = document.getElementById('reportPdfForm');
+    const dateMode = document.getElementById('reportDateMode');
+    const singlePanel = document.getElementById('reportDateSinglePanel');
+    const rangePanel = document.getElementById('reportDateRangePanel');
+    const multiplePanel = document.getElementById('reportDateMultiplePanel');
+    const datePicker = document.getElementById('reportDatePicker');
+    const addDateBtn = document.getElementById('reportAddDateBtn');
+    const datesHidden = document.getElementById('reportDatesHidden');
+    const selectedDatesEl = document.getElementById('reportSelectedDates');
+    let selectedDates = (datesHidden.value || '')
+        .split(',')
+        .map(function(value) { return value.trim(); })
+        .filter(Boolean);
+
+    function formatDateIt(isoDate) {
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) {
+            return isoDate;
+        }
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function syncHiddenDates() {
+        selectedDates = Array.from(new Set(selectedDates)).sort();
+        datesHidden.value = selectedDates.join(',');
+    }
+
+    function renderSelectedDates() {
+        selectedDatesEl.innerHTML = '';
+        if (!selectedDates.length) {
+            selectedDatesEl.innerHTML = '<span class="text-muted small">Nessuna data selezionata</span>';
+            syncHiddenDates();
+            return;
+        }
+
+        selectedDates.forEach(function(isoDate) {
+            const chip = document.createElement('span');
+            chip.className = 'report-date-chip';
+            chip.innerHTML = formatDateIt(isoDate) +
+                '<button type="button" aria-label="Rimuovi data" data-date="' + isoDate + '">' +
+                '<i class="bi bi-x-lg"></i></button>';
+            selectedDatesEl.appendChild(chip);
+        });
+        syncHiddenDates();
+    }
+
+    function updateDatePanels() {
+        const mode = dateMode.value;
+        singlePanel.hidden = mode !== 'single';
+        rangePanel.hidden = mode !== 'range';
+        multiplePanel.hidden = mode !== 'multiple';
+    }
+
+    function addSelectedDate() {
+        const value = datePicker.value;
+        if (!value) {
+            return;
+        }
+        if (!selectedDates.includes(value)) {
+            selectedDates.push(value);
+            renderSelectedDates();
+        }
+        datePicker.value = '';
+    }
+
+    toggleBtn.addEventListener('click', function() {
+        drawer.classList.add('open');
+    });
+
+    closeBtn.addEventListener('click', function() {
+        drawer.classList.remove('open');
+    });
+
+    dateMode.addEventListener('change', updateDatePanels);
+    addDateBtn.addEventListener('click', addSelectedDate);
+    datePicker.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addSelectedDate();
+        }
+    });
+    selectedDatesEl.addEventListener('click', function(event) {
+        const button = event.target.closest('button[data-date]');
+        if (!button) {
+            return;
+        }
+        selectedDates = selectedDates.filter(function(dateValue) {
+            return dateValue !== button.dataset.date;
+        });
+        renderSelectedDates();
+    });
+
+    reportForm.addEventListener('submit', function(event) {
+        const mode = dateMode.value;
+        if (mode === 'single' && !document.getElementById('reportDateSingle').value) {
+            event.preventDefault();
+            alert('Seleziona la data del report.');
+            return;
+        }
+        if (mode === 'range') {
+            const fromValue = document.getElementById('reportDateFrom').value;
+            const toValue = document.getElementById('reportDateTo').value;
+            if (!fromValue || !toValue) {
+                event.preventDefault();
+                alert('Inserisci data inizio e data fine.');
+                return;
+            }
+            if (fromValue > toValue) {
+                event.preventDefault();
+                alert('La data iniziale deve essere precedente o uguale alla data finale.');
+            }
+            return;
+        }
+        if (mode === 'multiple' && !selectedDates.length) {
+            event.preventDefault();
+            alert('Aggiungi almeno una data specifica.');
+        }
+    });
+
+    updateDatePanels();
+    renderSelectedDates();
+
+    // Chiudi con ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+            drawer.classList.remove('open');
+        }
+    });
+});
+</script>
+
+<!-- Lista ticket con filtri integrati -->
 <div class="card">
-    <div class="card-header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">
+    <!-- Toolbar con azioni -->
+    <div class="filters-toolbar">
+        <div>
+            <h5 class="mb-0" style="font-size: 1.125rem; font-weight: 600; color: #1e293b;">
                 Lista Ticket
-                <span class="badge bg-secondary">{{ tickets.total }} totali</span>
+                <span class="badge bg-secondary ms-2">{{ tickets.total }}</span>
             </h5>
-            <div class="btn-group btn-group-sm" role="group">
+        </div>
+        <div class="filters-toolbar-actions">
+            <a href="{{ url_for('tickets.new_ticket') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i>
+                <span class="d-none d-sm-inline ms-1">Nuovo</span>
+            </a>
+            <a href="{{ url_for('tickets.export_tickets') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-download"></i>
+                <span class="d-none d-sm-inline ms-1">Esporta</span>
+            </a>
+            <div class="btn-group btn-group-sm">
                 <input type="radio" class="btn-check" name="view" id="table-view" checked>
                 <label class="btn btn-outline-secondary" for="table-view">
                     <i class="bi bi-table"></i>
@@ -199,6 +472,50 @@
                 </label>
             </div>
         </div>
+    </div>
+    
+    <!-- Barra ricerca e filtri -->
+    <div class="filters-search-bar">
+        <form method="GET" id="filter-form">
+            <div class="filters-search-wrapper">
+                <div class="filters-search-input">
+                    {{ form.search(class="form-control", placeholder="Cerca ticket...", id="search-input") }}
+                </div>
+                <button type="button" class="btn-toggle-filters" id="toggleFilters">
+                    <i class="bi bi-sliders"></i>
+                    <span>Filtri</span>
+                    <span class="filters-count-badge" id="filtersCount" style="display: none;">0</span>
+                </button>
+            </div>
+            
+            <!-- Filtri avanzati collassabili -->
+            <div class="filters-advanced" id="advancedFilters">
+                <div class="filters-grid">
+                    <div class="filter-item">
+                        {{ form.stato.label(class="form-label") }}
+                        {{ form.stato(class="form-select filter-select", id="stato-filter") }}
+                    </div>
+                    <div class="filter-item">
+                        {{ form.priorita.label(class="form-label") }}
+                        {{ form.priorita(class="form-select filter-select", id="priorita-filter") }}
+                    </div>
+                    <div class="filter-item">
+                        {{ form.categoria.label(class="form-label") }}
+                        {{ form.categoria(class="form-select filter-select", id="categoria-filter") }}
+                    </div>
+                    <div class="filter-item">
+                        {{ form.cliente.label(class="form-label") }}
+                        {{ form.cliente(class="form-select filter-select", id="cliente-filter") }}
+                    </div>
+                </div>
+                <div class="filters-actions">
+                    <button type="button" class="btn-reset-filters" id="reset-filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
     
     {% if tickets.items %}
@@ -281,7 +598,7 @@
                         Assegnato a
                     </th>
                     <th class="sortable-header" data-sort="created_at">
-                        Data Creazione
+                        Apertura / Chiusura
                         <span class="sort-indicator">
                             {% if current_sort_by == 'created_at' %}
                                 {% if current_sort_order == 'asc' %}
@@ -317,6 +634,7 @@
                     <td onclick="event.stopPropagation();">
                         <select class="form-select form-select-sm status-select" 
                                 data-ticket-id="{{ ticket.id }}" 
+                                data-ticket-number="{{ ticket.numero_ticket }}"
                                 data-current-status="{{ ticket.stato }}">
                             <option value="Aperto" {% if ticket.stato == 'Aperto' %}selected{% endif %}>Aperto</option>
                             <option value="In Lavorazione" {% if ticket.stato == 'In Lavorazione' %}selected{% endif %}>In Lavorazione</option>
@@ -339,8 +657,12 @@
                     </td>
                     <td>
                         <div class="text-secondary">
-                            {{ ticket.created_at.strftime('%d/%m/%Y') }}<br>
-                            <small class="text-muted">{{ ticket.giorni_apertura }} giorni fa</small>
+                            {{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}<br>
+                            {% if ticket.closed_at %}
+                                <small class="text-muted">Chiuso {{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                            {% else %}
+                                <small class="text-muted">{{ ticket.giorni_apertura }} giorni fa</small>
+                            {% endif %}
                         </div>
                     </td>
 
@@ -377,7 +699,7 @@
                     </p>
                 </div>
                 <div class="card-footer d-flex justify-content-between align-items-center">
-                    <small class="text-muted">{{ ticket.created_at.strftime('%d/%m/%Y') }}</small>
+                    <small class="text-muted">{{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}{% if ticket.closed_at %}<br>Chiuso {{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') }}{% endif %}</small>
                     <span class="badge bg-{{ 'success' if ticket.stato == 'Risolto' else 'warning' if ticket.stato == 'In Lavorazione' else 'danger' }}">
                         {{ ticket.stato }}
                     </span>
@@ -443,6 +765,34 @@
         </a>
     </div>
     {% endif %}
+</div>
+
+<!-- Modal risoluzione problematica -->
+<div class="modal fade" id="risoluzioneModal" tabindex="-1" aria-labelledby="risoluzioneModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="risoluzioneModalLabel">Risoluzione della problematica</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-2" id="risoluzioneModalTicket"></p>
+                <p class="text-muted small mb-3">La risoluzione è obbligatoria solo per Risolvi. Per chiudere il ticket puoi lasciarla vuota.</p>
+                <label class="form-label fw-bold" for="risoluzioneModalText">Risoluzione della problematica</label>
+                <textarea id="risoluzioneModalText" class="form-control" rows="5" placeholder="Descrivi come è stata risolta la problematica..."></textarea>
+                <div class="invalid-feedback">Inserisci la risoluzione per risolvere il ticket.</div>
+            </div>
+            <div class="modal-footer flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                <button type="button" class="btn btn-success" id="risoluzioneModalConfirm">
+                    <i class="bi bi-check-circle-fill me-1"></i>Risolvi
+                </button>
+                <button type="button" class="btn btn-dark" id="risoluzioneModalConfirmClose">
+                    <i class="bi bi-lock-fill me-1"></i>Risolvi e chiudi
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Modal conferma eliminazione -->
@@ -589,40 +939,150 @@ document.querySelectorAll('input[name="view"]').forEach(radio => {
     });
 });
 
-// Cambio stato ticket (AJAX)
+// Risoluzione obbligatoria prima di chiudere/risolvere
+const ticketRisoluzioni = {
+    {% for ticket in tickets.items %}
+    {{ ticket.id }}: {{ (ticket.note_interne or '') | tojson }},
+    {% endfor %}
+};
+
+const risoluzioneModalEl = document.getElementById('risoluzioneModal');
+const risoluzioneModal = risoluzioneModalEl ? new bootstrap.Modal(risoluzioneModalEl) : null;
+const risoluzioneText = document.getElementById('risoluzioneModalText');
+const risoluzioneConfirmBtn = document.getElementById('risoluzioneModalConfirm');
+const risoluzioneConfirmCloseBtn = document.getElementById('risoluzioneModalConfirmClose');
+let pendingStatusChange = null;
+let risoluzioneConfirmed = false;
+
+function getCsrfToken() {
+    return document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || '{{ csrf_token() }}';
+}
+
+function openRisoluzioneModal(ticketId, selectEl, previousStatus, newStatus, ticketNumber) {
+    pendingStatusChange = { ticketId, selectEl, previousStatus, newStatus };
+    risoluzioneConfirmed = false;
+    document.getElementById('risoluzioneModalTicket').textContent = ticketNumber
+        ? `Ticket ${ticketNumber}`
+        : '';
+    risoluzioneText.value = ticketRisoluzioni[ticketId] || '';
+    risoluzioneText.classList.remove('is-invalid');
+    risoluzioneModal.show();
+    setTimeout(() => risoluzioneText.focus(), 250);
+}
+
+function applyStatusChange(ticketId, newStatus, risoluzione, selectEl, previousStatus) {
+    const payload = {
+        status: newStatus,
+        csrf_token: getCsrfToken()
+    };
+    if (risoluzione !== undefined && risoluzione !== null) {
+        payload.risoluzione = risoluzione;
+    }
+
+    return fetch(`{{ url_for('tickets.change_status', id=0) }}`.replace('0', ticketId), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json().then(data => ({ ok: response.ok, data })))
+    .then(({ data }) => {
+        if (data.success) {
+            showToast(data.message, 'success');
+            if (selectEl) {
+                selectEl.value = newStatus;
+                selectEl.dataset.currentStatus = newStatus;
+            }
+            if (risoluzione !== undefined && risoluzione !== null) {
+                ticketRisoluzioni[ticketId] = risoluzione;
+            }
+            return true;
+        }
+        showToast(data.message || 'Errore sconosciuto', 'danger');
+        if (selectEl) selectEl.value = previousStatus;
+        return false;
+    })
+    .catch(error => {
+        console.error('Errore:', error);
+        showToast('Errore durante l\'aggiornamento dello stato', 'danger');
+        if (selectEl) selectEl.value = previousStatus;
+        return false;
+    });
+}
+
 document.querySelectorAll('.status-select').forEach(select => {
     select.addEventListener('change', function() {
         const ticketId = this.dataset.ticketId;
         const newStatus = this.value;
         const currentStatus = this.dataset.currentStatus;
-        
-        fetch(`{{ url_for('tickets.change_status', id=0) }}`.replace('0', ticketId), {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                status: newStatus,
-                csrf_token: document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || '{{ csrf_token() }}'
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showToast(data.message, 'success');
-                this.dataset.currentStatus = newStatus;
-            } else {
-                showToast(data.message, 'danger');
-                this.value = currentStatus; // Ripristina valore precedente
-            }
-        })
-        .catch(error => {
-            console.error('Errore:', error);
-            showToast('Errore durante l\'aggiornamento dello stato', 'danger');
-            this.value = currentStatus; // Ripristina valore precedente
-        });
+
+        if ((newStatus === 'Risolto' || newStatus === 'Chiuso') && currentStatus !== newStatus) {
+            this.value = currentStatus;
+            openRisoluzioneModal(
+                ticketId,
+                this,
+                currentStatus,
+                newStatus,
+                this.dataset.ticketNumber
+            );
+            return;
+        }
+
+        applyStatusChange(ticketId, newStatus, null, this, currentStatus);
     });
 });
+
+function confirmRisoluzione(status, button) {
+    const text = (risoluzioneText.value || '').trim();
+    if (status === 'Risolto' && !text) {
+        risoluzioneText.classList.add('is-invalid');
+        risoluzioneText.focus();
+        return;
+    }
+    if (!pendingStatusChange) return;
+
+    const { ticketId, selectEl, previousStatus } = pendingStatusChange;
+    button.disabled = true;
+    applyStatusChange(ticketId, status, text, selectEl, previousStatus)
+        .then(success => {
+            if (success) {
+                risoluzioneConfirmed = true;
+                risoluzioneModal.hide();
+            }
+        })
+        .finally(() => {
+            button.disabled = false;
+        });
+}
+
+if (risoluzioneConfirmBtn) {
+    risoluzioneConfirmBtn.addEventListener('click', function() {
+        confirmRisoluzione('Risolto', this);
+    });
+}
+
+if (risoluzioneConfirmCloseBtn) {
+    risoluzioneConfirmCloseBtn.addEventListener('click', function() {
+        confirmRisoluzione('Chiuso', this);
+    });
+}
+
+if (risoluzioneText) {
+    risoluzioneText.addEventListener('input', function() {
+        this.classList.remove('is-invalid');
+    });
+}
+
+if (risoluzioneModalEl) {
+    risoluzioneModalEl.addEventListener('hidden.bs.modal', function() {
+        if (!risoluzioneConfirmed && pendingStatusChange?.selectEl) {
+            pendingStatusChange.selectEl.value = pendingStatusChange.previousStatus;
+        }
+        pendingStatusChange = null;
+        risoluzioneConfirmed = false;
+    });
+}
 
 // Eliminazione ticket
 document.querySelectorAll('.delete-ticket').forEach(button => {

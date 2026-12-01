@@ -70,7 +70,9 @@ def _to_day_range(dt_value, is_end=False):
     return datetime.combine(day, time.max if is_end else time.min)
 
 
-def build_ticket_daily_report_pdf(pdf_path, tickets, created_by_name, date_from, date_to):
+def build_ticket_daily_report_pdf(
+    pdf_path, tickets, created_by_name, date_from, date_to, selected_dates=None
+):
     styles = getSampleStyleSheet()
     normal = ParagraphStyle(
         'TicketReportNormal',
@@ -129,8 +131,14 @@ def build_ticket_daily_report_pdf(pdf_path, tickets, created_by_name, date_from,
     story.append(Paragraph('Reparto tecnico-informatico - MAREL S.R.L.', subtitle))
     story.append(Spacer(1, 8))
 
-    range_label = f"{_fmt_date_it(date_from)} - {_fmt_date_it(date_to)}"
-    story.append(Paragraph(f"<b>Intervallo:</b> {range_label}", normal))
+    if selected_dates and len(selected_dates) > 1:
+        range_label = ', '.join(_fmt_date_it(datetime.combine(day, time.min)) for day in selected_dates)
+        period_label = f"<b>Date selezionate:</b> {range_label}"
+    elif selected_dates and len(selected_dates) == 1:
+        period_label = f"<b>Data:</b> {_fmt_date_it(date_from)}"
+    else:
+        period_label = f"<b>Intervallo:</b> {_fmt_date_it(date_from)} - {_fmt_date_it(date_to)}"
+    story.append(Paragraph(period_label, normal))
     story.append(Paragraph(f"<b>Dipendente:</b> {created_by_name}", normal))
     story.append(Spacer(1, 8))
 

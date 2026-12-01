@@ -13,6 +13,7 @@ from app.forms.foglio_tecnico import (
     FoglioTecnicoFilterForm, FoglioTecnicoQuickEditForm
 )
 from app.utils.permissions import filter_by_department_access, PermissionManager, require_permission
+from app.utils.client_search import search_clienti, cliente_search_payload
 from datetime import datetime, timedelta
 import os
 import base64
@@ -857,28 +858,16 @@ def search_clients():
         return jsonify([])
     
     try:
-        # Ricerca case-insensitive in ragione sociale, codice fiscale e email
-        clienti = Cliente.query.filter(
-            and_(
-                Cliente.is_active == True,
-                or_(
-                    Cliente.ragione_sociale.ilike(f'%{query}%'),
-                    Cliente.codice_fiscale.ilike(f'%{query}%') if query else False,
-                    Cliente.email.ilike(f'%{query}%') if query else False
-                )
-            )
-        ).order_by(Cliente.ragione_sociale).limit(10).all()
+        # Ricerca case-insensitive in anagrafica completa
+        clienti = search_clienti(query, active_only=True, limit=25)
         
         
         results = []
         for cliente in clienti:
             if PermissionManager.can_view_client(current_user, cliente):
-                results.append({
-                    'id': cliente.id,
-                    'text': cliente.ragione_sociale,
-                    'email': cliente.email or '',
-                    'subtitle': f'{cliente.codice_fiscale or "N/A"} - {cliente.email or "Nessuna email"}'
-                })
+                payload = cliente_search_payload(cliente)
+                payload['email'] = cliente.email or ''
+                results.append(payload)
         
         return jsonify(results)
         

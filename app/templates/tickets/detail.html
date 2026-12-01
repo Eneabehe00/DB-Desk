@@ -160,8 +160,19 @@
                             </div>
                             <div>
                                 <i class="bi bi-calendar-event me-1"></i>
-                                {{ ticket.created_at.strftime('%d %b %Y') }}
+                                Creato {{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}
                             </div>
+                            {% if ticket.closed_at %}
+                            <div>
+                                <i class="bi bi-lock-fill me-1"></i>
+                                Chiuso {{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') }}
+                            </div>
+                            {% elif ticket.ora_inizio_lavoro %}
+                            <div>
+                                <i class="bi bi-play-fill me-1"></i>
+                                In lavorazione dalle {{ ticket.ora_inizio_lavoro.strftime('%H:%M') }}
+                            </div>
+                            {% endif %}
                         </div>
 
                         <!-- Riepilogo in Header (Secondo piano) -->
@@ -201,7 +212,7 @@
                                     </button>
                                 {% endif %}
                                 {% if ticket.stato != 'Risolto' and ticket.stato != 'Chiuso' %}
-                                    <button class="btn btn-white border-end text-success" onclick="changeStatus('Risolto')" title="Risolvi">
+                                    <button class="btn btn-white border-end text-success" onclick="requestResolve()" title="Risolvi">
                                         <i class="bi bi-check-circle-fill me-1"></i><span class="d-none d-xl-inline small">Risolvi</span>
                                     </button>
                                 {% endif %}
@@ -342,6 +353,15 @@
                             </div>
                         </div>
 
+                        {% if ticket.note_interne %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3 text-uppercase small text-muted">Risoluzione della problematica</h6>
+                            <div class="bg-light p-3 rounded-3 border-start border-4 border-success">
+                                {{ ticket.note_interne | replace('\n', '<br>') | safe }}
+                            </div>
+                        </div>
+                        {% endif %}
+
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h6 class="fw-bold mb-0 text-uppercase small text-muted">Checklist Attività</h6>
@@ -362,14 +382,22 @@
                                 {% if subtasks %}
                                     {% for s in subtasks %}
                                     <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                                        <div class="d-flex align-items-center">
+                                        <div class="d-flex align-items-center flex-grow-1">
                                             <form method="POST" action="{{ url_for('tickets.toggle_subtask', id=ticket.id, subtask_id=s.id) }}" style="display:inline;">
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <button class="btn btn-sm p-0 me-3 border-0 bg-transparent" type="submit">
                                                     <i class="bi {{ 'bi-check-circle-fill text-success' if s.is_done else 'bi-circle text-muted' }} fs-5"></i>
                                                 </button>
                                             </form>
-                                            <span class="{{ 'text-decoration-line-through text-muted' if s.is_done }} fw-medium">{{ s.title }}</span>
+                                            <div>
+                                                <span class="{{ 'text-decoration-line-through text-muted' if s.is_done }} fw-medium">{{ s.title }}</span>
+                                                <div class="small text-muted">
+                                                    Aggiunta {{ s.created_at.strftime('%d/%m/%Y %H:%M') }}
+                                                    {% if s.completed_at %}
+                                                        · Completata {{ s.completed_at.strftime('%d/%m/%Y %H:%M') }}
+                                                    {% endif %}
+                                                </div>
+                                            </div>
                                         </div>
                                         <form method="POST" action="{{ url_for('tickets.delete_subtask', id=ticket.id, subtask_id=s.id) }}" onsubmit="return confirm('Eliminare la sotto-attività?');">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -385,19 +413,6 @@
                                 {% endif %}
                             </ul>
                         </div>
-
-                        {% if ticket.note_interne %}
-                        <div>
-                            <h6 class="fw-bold mb-3 text-uppercase small text-muted">Note Interne Riservate</h6>
-                            <div class="alert alert-warning border-0 rounded-3 d-flex align-items-start shadow-sm">
-                                <i class="bi bi-shield-lock-fill fs-4 me-3 mt-1"></i>
-                                <div>
-                                    <div class="fw-bold mb-1">Informazione Riservata</div>
-                                    {{ ticket.note_interne | replace('\n', '<br>') | safe }}
-                                </div>
-                            </div>
-                        </div>
-                        {% endif %}
 
                         {% if ticket.criticita_rilevate or ticket.attivita_non_concluse or ticket.data_ora_intervento_stimato %}
                         <div class="mt-4">
@@ -532,7 +547,8 @@
                                 <form class="row g-3" method="POST" action="{{ url_for('tickets.upload_attachment', id=ticket.id) }}" enctype="multipart/form-data">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <div class="col-md-9">
-                                        <input type="file" name="file" class="form-control rounded-pill" required>
+                                        <input type="file" name="file" class="form-control rounded-pill" accept="image/*,.pdf,.txt,.md,.zip,.webp" multiple required>
+                                        <div class="form-text">Puoi selezionare più file. Le foto vengono compresse in WebP.</div>
                                     </div>
                                     <div class="col-md-3">
                                         <button class="btn btn-primary w-100 rounded-pill" type="submit">Invia File</button>
@@ -546,19 +562,24 @@
                                 {% for a in attachments %}
                                 <div class="col-md-6 col-xl-4">
                                     <div class="card border rounded-3 h-100">
+                                        {% if a.is_image %}
+                                        <a href="{{ url_for('tickets.download_attachment', stored_filename=a.stored_filename) }}" target="_blank" class="ratio ratio-16x9 bg-light rounded-top overflow-hidden">
+                                            <img src="{{ url_for('tickets.download_attachment', stored_filename=a.stored_filename) }}" alt="{{ a.filename }}" class="w-100 h-100" style="object-fit: cover;">
+                                        </a>
+                                        {% endif %}
                                         <div class="card-body p-3">
                                             <div class="d-flex align-items-center">
                                                 <div class="bg-soft-primary rounded-3 p-2 me-3">
                                                     {% set ext = a.filename.split('.')[-1].lower() %}
-                                                    <i class="bi {{ 'bi-file-earmark-image' if ext in ['jpg', 'jpeg', 'png'] else 'bi-file-earmark-pdf' if ext == 'pdf' else 'bi-file-earmark-text' }} text-primary fs-3"></i>
+                                                    <i class="bi {{ 'bi-file-earmark-image' if a.is_image else 'bi-file-earmark-pdf' if ext == 'pdf' else 'bi-file-earmark-text' }} text-primary fs-3"></i>
                                                 </div>
                                                 <div class="flex-grow-1 min-width-0">
                                                     <div class="text-truncate fw-bold text-dark small">{{ a.filename }}</div>
-                                                    <div class="small text-muted">{{ a.uploaded_at.strftime('%d/%m/%Y') }}</div>
+                                                    <div class="small text-muted">{{ a.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</div>
                                                 </div>
                                             </div>
                                             <div class="d-flex gap-2 mt-3">
-                                                <a href="{{ url_for('tickets.download_attachment', stored_filename=a.stored_filename) }}" class="btn btn-sm btn-light flex-grow-1 rounded-pill">Scarica</a>
+                                                <a href="{{ url_for('tickets.download_attachment', stored_filename=a.stored_filename) }}" class="btn btn-sm btn-light flex-grow-1 rounded-pill" {% if not a.is_image %}download{% endif %}>{{ 'Apri' if a.is_image else 'Scarica' }}</a>
                                                 <form method="POST" action="{{ url_for('tickets.delete_attachment', id=ticket.id, attachment_id=a.id) }}" onsubmit="return confirm('Eliminare allegato?');">
                                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle"><i class="bi bi-trash"></i></button>
@@ -579,54 +600,22 @@
                     <!-- Tab Storico (Timeline) -->
                     <div class="tab-pane fade" id="storico" role="tabpanel">
                         <div class="timeline-modern">
+                            {% for event in timeline_events %}
                             <div class="timeline-modern-item">
-                                <div class="timeline-modern-dot bg-primary border-primary">
-                                    <i class="bi bi-plus-lg text-white small"></i>
+                                <div class="timeline-modern-dot bg-{{ event.color }} border-{{ event.color }}">
+                                    <i class="bi bi-{{ event.icon }} text-white small"></i>
                                 </div>
                                 <div class="ps-2">
-                                    <h6 class="fw-bold mb-1">Ticket Creato</h6>
-                                    <p class="text-muted small mb-0">Inviato da <span class="text-dark fw-medium">{{ ticket.created_by_user.full_name }}</span></p>
-                                    <span class="badge bg-light text-muted fw-normal mt-1">{{ ticket.created_at.strftime('%d/%m/%Y alle %H:%M') }}</span>
+                                    <h6 class="fw-bold mb-1">{{ event.title }}</h6>
+                                    {% if event.detail %}
+                                    <p class="text-muted small mb-0">{{ event.detail }}</p>
+                                    {% endif %}
+                                    <span class="badge bg-light text-muted fw-normal mt-1">{{ event.when.strftime('%d/%m/%Y alle %H:%M') }}</span>
                                 </div>
                             </div>
-                            
-                            {% if ticket.assigned_to %}
-                            <div class="timeline-modern-item">
-                                <div class="timeline-modern-dot bg-info border-info">
-                                    <i class="bi bi-person text-white small"></i>
-                                </div>
-                                <div class="ps-2">
-                                    <h6 class="fw-bold mb-1">Assegnazione</h6>
-                                    <p class="text-muted small mb-0">Assegnato a <span class="text-dark fw-medium">{{ ticket.assigned_to.full_name }}</span></p>
-                                </div>
-                            </div>
-                            {% endif %}
-                            
-                            {% if ticket.resolved_at %}
-                            <div class="timeline-modern-item">
-                                <div class="timeline-modern-dot bg-success border-success">
-                                    <i class="bi bi-check-lg text-white small"></i>
-                                </div>
-                                <div class="ps-2">
-                                    <h6 class="fw-bold mb-1">Risolto</h6>
-                                    <p class="text-muted small mb-0">Il ticket è stato segnato come risolto</p>
-                                    <span class="badge bg-light text-muted fw-normal mt-1">{{ ticket.resolved_at.strftime('%d/%m/%Y alle %H:%M') }}</span>
-                                </div>
-                            </div>
-                            {% endif %}
-                            
-                            {% if ticket.closed_at %}
-                            <div class="timeline-modern-item">
-                                <div class="timeline-modern-dot bg-dark border-dark">
-                                    <i class="bi bi-lock-fill text-white small"></i>
-                                </div>
-                                <div class="ps-2">
-                                    <h6 class="fw-bold mb-1">Chiuso</h6>
-                                    <p class="text-muted small mb-0">Archiviato definitivamente</p>
-                                    <span class="badge bg-light text-muted fw-normal mt-1">{{ ticket.closed_at.strftime('%d/%m/%Y alle %H:%M') }}</span>
-                                </div>
-                            </div>
-                            {% endif %}
+                            {% else %}
+                            <p class="text-muted mb-0">Nessun evento registrato.</p>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -649,6 +638,9 @@
                     <div>
                         <h5 class="fw-bold mb-1">{{ ticket.cliente.ragione_sociale }}</h5>
                         <div class="small text-muted">{{ ticket.cliente.email or 'Nessuna email' }}</div>
+                        {% if ticket.cliente.codice_punto_vendita %}
+                        <div class="small text-muted">PV {{ ticket.cliente.codice_punto_vendita }}</div>
+                        {% endif %}
                     </div>
                 </div>
                 
@@ -662,18 +654,53 @@
                 </div>
 
                 <div class="border-top pt-3">
-                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Dettagli Scadenza</h6>
+                    {% if ticket.cliente.referente or ticket.cliente.telefono or ticket.cliente.cellulari or ticket.cliente.telefono_2 %}
+                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Recapiti</h6>
+                    {% if ticket.cliente.referente %}
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Target Date:</span>
-                        <span class="small fw-bold">{{ ticket.due_date.strftime('%d/%m/%Y') if ticket.due_date else 'Nessuna' }}</span>
+                        <span class="text-muted small">Referente:</span>
+                        <span class="small fw-bold">{{ ticket.cliente.referente }}</span>
+                    </div>
+                    {% endif %}
+                    {% if ticket.cliente.telefono %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Telefono:</span>
+                        <a class="small fw-bold text-decoration-none" href="tel:{{ ticket.cliente.telefono }}">{{ ticket.cliente.telefono }}</a>
+                    </div>
+                    {% endif %}
+                    {% for cell in ticket.cliente.cellulari %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Cellulare{% if ticket.cliente.cellulari|length > 1 %} {{ loop.index }}{% endif %}:</span>
+                        <a class="small fw-bold text-decoration-none" href="tel:{{ cell }}">{{ cell }}</a>
+                    </div>
+                    {% endfor %}
+                    {% if ticket.cliente.telefono_2 %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Altro telefono:</span>
+                        <a class="small fw-bold text-decoration-none" href="tel:{{ ticket.cliente.telefono_2 }}">{{ ticket.cliente.telefono_2 }}</a>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    <h6 class="fw-bold text-uppercase small text-muted mb-3 mt-3">Orari intervento</h6>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Creato:</span>
+                        <span class="small fw-bold">{{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Ora inizio ticket:</span>
+                        <span class="text-muted small">Target Date:</span>
+                        <span class="small fw-bold">{{ ticket.due_date.strftime('%d/%m/%Y %H:%M') if ticket.due_date else 'Nessuna' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Inizio lavorazione:</span>
                         <span class="small fw-bold">{{ ticket.ora_inizio_lavoro.strftime('%d/%m/%Y %H:%M') if ticket.ora_inizio_lavoro else 'Non compilata' }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Ora fine ticket:</span>
+                        <span class="text-muted small">Fine lavorazione:</span>
                         <span class="small fw-bold">{{ ticket.ora_fine_lavoro.strftime('%d/%m/%Y %H:%M') if ticket.ora_fine_lavoro else 'Non compilata' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Chiusura:</span>
+                        <span class="small fw-bold">{{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') if ticket.closed_at else 'Aperto' }}</span>
                     </div>
                     {% if ticket.due_date %}
                     <div class="alert {{ 'alert-danger' if ticket.is_scaduto else 'alert-info' }} py-2 px-3 rounded-3 mb-0 border-0">
@@ -730,6 +757,33 @@
     </div>
 </div>
 
+<!-- Modal risoluzione problematica -->
+<div class="modal fade" id="risoluzioneModal" tabindex="-1" aria-labelledby="risoluzioneModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold" id="risoluzioneModalLabel">Risoluzione della problematica</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body px-4">
+                <p class="text-muted small mb-3">La risoluzione è obbligatoria solo per Risolvi. Per chiudere il ticket puoi lasciarla vuota.</p>
+                <label class="form-label fw-bold" for="risoluzioneModalText">Risoluzione della problematica</label>
+                <textarea id="risoluzioneModalText" class="form-control" rows="5" placeholder="Descrivi come è stata risolta la problematica...">{{ ticket.note_interne or '' }}</textarea>
+                <div class="invalid-feedback">Inserisci la risoluzione per risolvere il ticket.</div>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4 flex-wrap gap-2">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annulla</button>
+                <button type="button" class="btn btn-success rounded-pill px-4" id="risoluzioneModalConfirm">
+                    <i class="bi bi-check-circle-fill me-1"></i>Risolvi
+                </button>
+                <button type="button" class="btn btn-dark rounded-pill px-4" id="risoluzioneModalConfirmClose">
+                    <i class="bi bi-lock-fill me-1"></i>Risolvi e chiudi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal conferma eliminazione -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -771,24 +825,24 @@ function getCSRFToken() {
 }
 
 // Cambio stato ticket
-function changeStatus(newStatus) {
+function changeStatus(newStatus, risoluzione) {
+    const payload = {
+        status: newStatus,
+        csrf_token: getCSRFToken()
+    };
+    if (risoluzione !== undefined && risoluzione !== null) {
+        payload.risoluzione = risoluzione;
+    }
+
     fetch(`{{ url_for('tickets.change_status', id=ticket.id) }}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-            status: newStatus,
-            csrf_token: getCSRFToken()
-        })
+        body: JSON.stringify(payload)
     })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-    })
-    .then(data => {
+    .then(response => response.json().then(data => ({ ok: response.ok, data })))
+    .then(({ data }) => {
         if (data.success) {
             showToast(data.message, 'success');
             setTimeout(() => {
@@ -803,6 +857,38 @@ function changeStatus(newStatus) {
         showToast(`Errore durante l'aggiornamento dello stato: ${error.message}`, 'danger');
     });
 }
+
+function requestResolve() {
+    const modalEl = document.getElementById('risoluzioneModal');
+    const textarea = document.getElementById('risoluzioneModalText');
+    textarea.classList.remove('is-invalid');
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    setTimeout(() => textarea.focus(), 250);
+}
+
+function confirmRisoluzione(status, button) {
+    const textarea = document.getElementById('risoluzioneModalText');
+    const text = (textarea.value || '').trim();
+    if (status === 'Risolto' && !text) {
+        textarea.classList.add('is-invalid');
+        textarea.focus();
+        return;
+    }
+    button.disabled = true;
+    changeStatus(status, text);
+}
+
+document.getElementById('risoluzioneModalConfirm')?.addEventListener('click', function() {
+    confirmRisoluzione('Risolto', this);
+});
+
+document.getElementById('risoluzioneModalConfirmClose')?.addEventListener('click', function() {
+    confirmRisoluzione('Chiuso', this);
+});
+
+document.getElementById('risoluzioneModalText')?.addEventListener('input', function() {
+    this.classList.remove('is-invalid');
+});
 
 // Assegna ticket all'utente corrente
 function assignToMe() {

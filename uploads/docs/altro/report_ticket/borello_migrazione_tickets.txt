@@ -1,0 +1,428 @@
+================================================================================
+TICKET BORELLO – MIGRAZIONE A UNES/U2
+Estratti da: c:\DB-Desk\uploads\docs\altro\report_ticket
+Totale ticket univoci trovati: 27
+================================================================================
+
+NOTA: Inclusi SOLO i ticket relativi alla migrazione del parco bilance
+Borello -> Unes/U2 (webapp, go-live, post-migrazione, migrazioni serali DB/LineData).
+Esclusi: layout ortofrutta, relazione SIPOS, installazione PV Venaria 3,
+assistenza ordinaria non collegata alla migrazione Unes.
+
+================================================================================
+RIEPILOGO GIORNO PER GIORNO
+================================================================================
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-11 (Lunedì)
+Ticket: 1 | Tempo registrato: 3h 1m
+--------------------------------------------------------------------------------
+  [TK2026050007] 07:00-10:01 (3h 1m) | borello sede | Daniel Mihai
+    nella settimana corrente si sta organizzando un appuntamento per venerdi , con i direttori tecnici dei supermercati borello e u2 per il passaggio in data Domenica 31 maggio. questo passaggio ad oggi comprende una anagrafica completa da mandare su tutte le bilance borello e relativo aggiornamento di parser (RGI), ad oggi si sta organizzando l'effettiva importazioni dell'anagrafica cliente in modo automatizzare il processo mattinata dedicata a organizzare il file excel di oltre 5000 articoli e individuare i vari punti fondamentali per una importazione completa , importato il file su bilancia ma con problematiche riscontrate . creazione di un tracciato di qr code e test di stampa
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-12 (Martedì)
+Ticket: 1 | Tempo registrato: 8h 30m
+--------------------------------------------------------------------------------
+  [TK2026050015] 07:00-15:30 (8h 30m) | borello sede | Daniel Mihai
+    creazione script per decodificater i prodotti da excel a csv , questo progamma è necessario per convertire in formato xlxs a csv e con campi adeguati per il trasferimento nella bilancia il prgamma consiste enl convertire la tabella PLU che consiste in P038989 in una conversione in P03|8989 per identificare reparto e numero plu per oltre 5000 questo lavoro a permesso di ottimizzare i tempi per il riconoscimento dei prodotti , poi la successiva configurazione nel db della bilancia in Sede da Borello a Castiglione la configurazione è quasi completata mancano i fomrati e il test per con Saslvatore Pergola per i test di venerdi con i Direttori Tecnici di U2
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-13 (Mercoledì)
+Ticket: 1 | Tempo registrato: 2h 1m
+--------------------------------------------------------------------------------
+  [TK2026050010] 13:00-15:01 (2h 1m) | borello sede | Daniel Mihai
+    nel pomeriggio dedicato a test di importazione e creazione layout , script per parsare campi . NELLA GIORNATA DEL 13/05/2026 QUESTA ATTIVATA SI é COMPLETATA FACENDO DEI TEST DI STAMPA E IL CONTROLLO DEGLI ARTICOLI CON IL DIRETTORE TECNICO SALVATORE PERGOLA , L'ATTIVITA' A POI COMPRESO ANCHE INIZIALIZZAZIONE DATABASE ALBERATURA DELLE SEZIONI CON I DIVERSI USERS DELLA BILANCIA CREAZIONE USERS CREAZIONE FORMATO ETICHETTA PUBBLICITA' In Attesa Cliente
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-14 (Giovedì)
+Ticket: 1 | Tempo registrato: 1h
+--------------------------------------------------------------------------------
+  [TK2026050034] 09:20-10:20 (1h) | borello sede | Daniel Mihai
+    oggi salvatore ha richiesto ultime due modifica per la presentazione di domani con unes le richieste erano accenti non corretti nei prodotti e modifica formato etichetta
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-18 (Lunedì)
+Ticket: 2 | Tempo registrato: 17h 30m
+--------------------------------------------------------------------------------
+  [TK2026050074] 07:00-16:00 (9h) | borello sede | Daniel Mihai
+    nella giornata del 18/05/2026 la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e formati etichetta , per il passaggio da borello a unes attualmente il progetto sta andando a gonfie vele con una creazione di un file batch che ha permesso di " Scannerizzare tutte le bilance attive dal server con i vari reparti e la loro alberatura " dopo di che la creazione di una webapp che permette di aggiungere file da un path e sovrascrivere il database attualmente lo stato del progetto è al 20 % con il file batch completato che ha permesso di avere un report completo di tutte le bilance attive , mentre per quanto riguarda la web app , abbiamo sviluppato la parte del frontend per aggiungere file e inserire i path corretti per sovrascrivere i file dentro la bilancia per questioni organizzative e per velocizzare i tempi questa attività e stata svolta sia dal sottoscritto che dal Sig Enea Beheluli. aggiornamento 21/05/2026 Creazione Web app migrazione bilance — riepilogo import configurazione e database su bilancia Dibal (test: 192.168.1.153, utente Windows CS1200). Interfaccia Pallino verde/rosso — ping automatico ogni 5 secondi sulla bilancia Checkbox per scegliere cosa importare: Database MySQL (backup_sys_datos _20260518_1.sql → sys_datos) LineData.xml → C:\SW1100\RGI BORELLO ETI.dibal + BorelloScontri.dibal → C:\SW1100\DibalFormatosImpresion logo borello.png → C:\SW1100\Pictur esDibal Verifica post-import (file remoti + DB) Riavvio bilancia opzionale dopo import STOP EMERGENZA — interrompe operazione
+
+  [TK2026050056] 07:00-15:30 (8h 30m) | borello sede | Daniel Mihai
+    nella giornata di oggi la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e formati etichetta , per il passaggio da borello a unes attualmente il progetto sta andando a gonfie vele con una creazione di un file batch che ha permesso di "Scannerizzare tutte le bilance attive dal server con i vari reparti e la loro alberatura " dopo di che la creazione di una webapp che permette di aggiungere file da un path e sovrascrivere il database attualmente lo stato del progetto è al 20 % con il file batch completato che ha permesso di avere un report completo di tutte le bilance attive , mentre per quanto riguarda la web app , abbiamo sviluppato la parte del frontend per aggiungere file e inserire i path corretti per sovrascrivere i file dentro la bilancia per questioni organizzative e per velocizzare i tempi questa attività e stata svolta sia dal sottoscritto che dal Sig Enea Beheluli.
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-21 (Giovedì)
+Ticket: 1 | Tempo registrato: 1h 55m
+--------------------------------------------------------------------------------
+  [TK2026050078] 09:05-11:00 (1h 55m) | borello sede | Enea Beheluli
+    Mattinata dedicata per continuare il progetto di passaggio di Borello
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-25 (Lunedì)
+Ticket: 2 | Tempo registrato: 4h 30m
+--------------------------------------------------------------------------------
+  [TK2026050098] 11:30-13:00 (1h 30m) | borello sede | Enea Beheluli
+    Configurato 2 bilance in ufficio per fare i test di funzionamento tra master e slave secondo il nuovo database. Il cambio prevede una configurazione diversa in quanto coesistono piu barcode e piu QRcode nello stesso utente. Test superati correttamente
+
+  [TK2026050099] 14:00-17:00 (3h) | borello sede | Enea Beheluli
+    Pomeriggio dedicato al progetto di migrazione di borello. Test con le bilance, nuove funzionalità aggiunte sul programma di migrazione. Lavoro in team con il collega Mihai
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-26 (Martedì)
+Ticket: 3 | Tempo registrato: 12h 39m
+--------------------------------------------------------------------------------
+  [TK2026050093] 07:05-15:30 (8h 25m) | borello sede | Daniel Mihai
+    Apro un nuovo ticket per quanto riguarda il progetto della migrazione da borello a unes le attività oggi sono andate a gonfie vele con un nuovo miglioramento del layout e performance di invio del db e file passati a 2 minuti a bilancia in oltre è stata aggiunta tutta la alberatura di tutti i 50 punti vendita il progetto attualmente è al 85 % nella giornata del 26/05/2026 la attività può essere considerata conclusa per quanto riguarda la programmazione nella giornata di oggi abbiamo raggiunto nuovi obbiettivi come : miglioramento interfaccia utente utilizzo di cache del browser per mantenere i dati anche dopo un semplice refresh della pagina e per non rischiare di perdere il progresso della migrazione e log log più precisi e ordinati Uix con icone per ogni negozio che permette di vedere in tempo reale lo stato della migrazione miglioramento delle performance di 15 secondi a bilancia con la possibilità di lavorare fino a un massimo di due bilance contemporaneamente . domani mattina riceveremo un nuovo file da salvatore pergola ,che dovremmo convertire nel nuovo line data nella giornata del 27/05/2026 abbiamo raggiunto diversi obbiettivi : 1 creazione di file config centralizzato per impostazioni del programma test nel server di borello con la bilancia di test in sede da borello creazione dell'eseguibile exe del programma modificato i barcode e qrcode dal db originale miglioramento del uix con dropdown quando un negozio sta facendo l'update. nella giornata del 28/05 è stato installato l eseguibile nel server di borello , ma abbiamo avuto problemi per perdite di funzionalità che si sono perse durante la creazione del exe oggi abbiamo cercato di risolvere questo bug ma con scarsi risultati , e che se non dovessimo riuscirci entro domani , bypassiamo l'exe e caricheremo direttamente il progetto con cartelle esposte . in nuovo ping per verificare che che
+
+  [TK2026050106] 11:00-15:00 (4h) | borello sede | Enea Beheluli
+    Continuazione del progetto di migrazione di Borello a U2. Lavoro in team con collega Mihai
+
+  [TK2026050102] 13:10-13:24 (14m) | borello sede | Daniel Mihai
+    organizzato appuntamento per domani : test del programma di migrazione con Salvatore
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-28 (Giovedì)
+Ticket: 1 | Tempo registrato: 30m
+--------------------------------------------------------------------------------
+  [TK2026050123] 11:30-12:00 (30m) | borello sede | Enea Beheluli
+    Progettato e fatto programmazione con checklist dei negozi che andranno aggiornati questa domenica
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-29 (Venerdì)
+Ticket: 2 | Tempo registrato: 14h 40m
+--------------------------------------------------------------------------------
+  [TK2026050110] 07:00-15:40 (8h 40m) | SEDE | Daniel Mihai
+    nella mattinata del 27=5/2026 abbiamo fatto diverse chiamate con Slavatore di borello , le richieste sono state multiple test qr code test barcode in cassa nuovo file di variazioni , test programma di migrazione domani mattina ci sarà la conversione del nuovo file e un nuovo test di migrazione le chiamate sono partite alle 8.45 e si sono concluse per le 10:30 nella mattinata del 28/07 abbiamo ricevuto diverse chiamate. le richieste erano , gestione nuovo bzvarp e bzvate (file di variazioni articoli) eseguiti test dei reparti macelleria e pescheria per quanto riguarda i qrcode e barcode . le chiamate sono partite dalle 9 e si sono susseguite durante la gironata fino le 10 AGGIORNAMENTO DEL 29/05/2026 , IL PROGGETO E' PRONTO!! oggi scaricato l'exe nel server , effettuato test su 3 bilance di negozi borello e
+
+  [TK2026050130] 09:30-15:30 (6h) | borello sede | Enea Beheluli
+    Eseguito ultimi controlli e verifiche per la migrazione di Borello a Unes. In data odierna Borello ci comunica nuove direttive sulle configurazioni della bilancia, abbiamo quindi apportato le modifiche necessarie per far funzionare tutto il flusso di lavoro. Eseguito i test in ufficio con piu bilance, controllato formato e presenza del QRcode e anagrafica degli articoli. Isntallato il programma sul server con degli aggiornamenti, installato Python embedded e non installer di dominio dato che ci hanno creato sul server di Borello un utente di servizio e non un utente con privilegi di amminsitratore. Eseguito varie prove in tempo reale per simulare l'attività di domenica su 3 negozi (i quali erano chiusi in orario di pranzo), con successo e sistemato gli ultimi bug riscontrati durante la migrazione. Gli errori erano piccoli, come ad esempio caratteri non ASCII e quindi non riconosciuti dal linguaggio di Mysql, ma importanti da analizzare e risolvere dato che mandavano in blocco tutto il processo di migrazione. Il progetto è concluso e non resta che eseguire la migrazione domenica
+
+--------------------------------------------------------------------------------
+DATA: 2026-05-31 (Domenica)
+Ticket: 2 | Tempo registrato: 15h
+--------------------------------------------------------------------------------
+  [TK2026060001] 13:30-22:00 (8h 30m) | borello sede | Daniel Mihai
+    report del 31/05/2026 obbiettivo migrazione Borello -->Unes ho incominciato il turno alle 13.30 per una mail arrivata da Salvatore per una nuova anagrafica articoli da sostituire nel database ,in questo nuovo foglio ci sono state diverse problematiche perché si sono aggiunte nuove colonne e molti nuovi articoli . dopo avere impiegato circa circa 3 h per ricrea tutto il database con le nuove colonne e nuovi articoli , eravamo pronti per la migrazione , abbiamo provveduto a fare la prima migrazione a castiglione e dopo un ok datoci da Salvatore Pergola siamo partititi con la migrazione totale verso le 18 fino le 21 e poi dalle 21 alle 22 circa abbiamo fatto controlli nei negozi . la migrazione è avvenuta con successo.
+
+  [TK2026060015] 15:30-22:00 (6h 30m) | borello sede | Enea Beheluli
+    Attività di migrazione di Borello di domenica 31 Maggio. Nella giornata del 31 abbiamo eseguito la migrazione di Borello a Unes. Sono stati caricati su 290 bilance in 50 negozi il nuovo database di Borello e altri file inerenti al funzionamento della bilancia. Prima della migrazione abbiamo avuto un imprevisto importante che ci ha portato via tempo prezioso ovvero la ricezione di una nuova anagrafica da parte di Unes, dovendo cosi ricostruire il database sulla base del nuovo tracciato. Una volta ricostruito il nuovo database, fatto i test ed eseguito la migrazione su due negozi pilota con esito positivo, abbiamo avviato la migrazione di massa e verificato bilancia per bilancia l'andamento della migrazione. La fine dell'attività è avvenuta con successo alle 22 di sera, nell'ultima ora abbiamo effettuato dei controlli per segnalare eventuali bug.
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-01 (Lunedì)
+Ticket: 1 | Tempo registrato: 16h
+--------------------------------------------------------------------------------
+  [TK2026060002] 07:00-23:00 (16h) | borello sede | Daniel Mihai
+    nella giornata del 1/06 ho ricevuto circa 51 chiamate dai vari Pv di assistenza dovute dal nuovo aggiornamento possiamo raggrupparle in questi 2 segmenti: Chiarimento per schermata nuova Plu che non si trovavano in bilancia. quindi per tutto il giorno fino circa le 16 ho ricevuto chiamate per chiarimento e per plu che non si trovavano in schermata , ma che purtroppo non era dato dal nostro aggiornamento ma dal file inviato da unes il 31/05 dove mancavano dei prodotti nei vari PV come ad esempio il pane. poi sono arrivate anche 2 chiamate dai PV con richiesta di intervento per una alberatura sbagliata in ortofrutta i PV erano Robassomero e CastelNuovo don bosco nel pomeriggio invece ho ricevuto sempre chiamate di chiarimento che si sono prolungate fino le 20 di cui una in particolare ha fatto nascere un problema per quanto riguarda la chiusura serale, dopo di che ho dovuto fare una nuova migrazione di bilance che è partito dalle 21 fino le 23 per le bilance della gastronomia e macelleria che avevano un bug nella schermata della chiusura serale. in seguito faro un report delle chiamate ricevute nel pomeriggio Borrello Villanova D Asti 17:00- 17:20 richiesta di assistenza per una bilancia che aveva smesso di funzionare la stampante ,
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-02 (Martedì)
+Ticket: 1 | Tempo registrato: 1h 20m
+--------------------------------------------------------------------------------
+  [TK2026060003] 07:00-08:20 (1h 20m) | borello sede | Daniel Mihai
+    Nella giornata del 2/06/2026 , ho chiamato piu negozi per verificare che la migrazione del 1/06 fosse avvenuta con successo. il controllo è durato dalle 7:00 fino le 8.20 circa prima della apertura del negozio, i negozi chiamati sono stati corso Moncalieri , la morra , Rosta
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-05 (Venerdì)
+Ticket: 5 | Tempo registrato: 15h 57m
+--------------------------------------------------------------------------------
+  [TK2026060040] 07:00-15:37 (8h 37m) | borello sede | Daniel Mihai
+    Salvatore di borello ha chiesto un nuovo invio massivo di variazioni a tute le bilance , ma il nuovo file presentava delle anomalie , si è trovato ad usare i vecchi bzvarp e bzvate a questi file mancano di un campo univoco che abbiamo usato nella prima importazione massiva in csv , questa sera dovremmo fare una nuova migrazione per fixare questo problema . al mattino abbia dedicato al miglioramento del nuovo layout della ortofrutta a cui è piaciuto molto l'ultimo aggiornamento
+
+  [TK2026060042] 09:10-09:30 (20m) | BORELLO VIA PILO | Enea Beheluli
+    Chiamata del punto vendita per 2 problemi in Ortofrutta. La bilancia non non riusciva a stampare le etichette e l'anagrafica non conteneva nessun dato sulla tara fissa dei prodotti, organizzato in accordi con Borello aggiornamento questa sera (05/06/2026) in concomitanza con la chisura dei punti vendita alle 21.00 per un invio massivo dei dati mancanti
+
+  [TK2026060045] 11:00-13:00 (2h) | borello sede | Enea Beheluli
+    Effettuato aggiornamento sull'applicativo di migrazione di Borello. Implementato una funzione di selezione rapida dei punti vendita da migrare in base al loro indirizzo ip, in base all'alberatura master/slave e in base al reparto. Migliorata anche il frontend di questa sezione. Ora per le migrazioni future (come quella di questa sera 05/06/2026) sarà molto piu facile poter migrare una cerchia precisa e mirata di bilance.
+
+  [TK2026060048] 15:00-18:00 (3h) | borello sede | Enea Beheluli
+    In seguito a una richeista di Borello è stato svolto un ulteriore lavoro sul database delle bilance. Il cliente ci ha fornito (per l'ennesima volta) un nuovo tracciato di file da dover caricare sulle bilance in modo da poter aggiornare i dati degli articoli al loro interno. Questo file non è però compatibile con la nuova anagrafica imposta da Unes. Abbiamo pertanto ricostruito il database della bilancia, intrecciando i codici degli articoli di unes con quelli di Borello, mantenendo però le stesse informazioni, in questo modo il cliente potrà d'ora in poi modificare prezzi e altre info esattamente come faceva in passato. Questa nuova implementazione, in accordo con Borello, richiederà un ulteriore aggiornamento serale, ovvero questa sera 05/06/2026 verso le 21.00 in concomitanza con la chiusura dei punti vendita. La migrazione prevederà l'importazione su tutte le bilance del nuovo database, un nuovo liendata (ovvero il file che gesisce i tracciati in entrata) e vari bug sui layout di vendita riscontrati durante questa settimana.
+
+  [TK2026060056] 21:00-23:00 (2h) | borello sede | Enea Beheluli
+    Aggiornamento Borello: In data 05/06/2026 ho aggiornato, migrando un nuovo database e linedata (file che gestisce le variazioni degli articoli), su tutte le bilance di Borello. Il database è stato preparato Venerdi Pomeriggio (in seguito alla nuova richiesta di Borello), al quale sono stati modificati i codici degli articoli e altre informazioni. L'aggiornamento è durato dalle 21:00 alle 23:00, sono stati testati i punti vendita per corretto funzionamento
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-06 (Sabato)
+Ticket: 1 | Tempo registrato: 6h
+--------------------------------------------------------------------------------
+  [TK2026060049] 07:00-13:00 (6h) | borello sede | Daniel Mihai
+    Mattina sabato 6/06/2026: Avvio Test La giornata è iniziata alle 07:00 con i test nei punti vendita di Moncalieri e La Morra. Entrambi i negozi non presentavano problematiche all'avvio. Primo Intervento: Corruzione Firmware Alle 07:25, Salvatore ha segnalato un problema in tre punti vendita (Castiglione 2, Venaria 2, Via Pilo). Causa: A seguito della migrazione, le tre bilance avevano il firmware corrotto. Azione: Reinstallazione del firmware su tutti i dispositivi. Risoluzione: Le bilance sono tornate funzionanti. Conclusione fase: Questa prima parte della migrazione è terminata alle 09:30. Seconda Fase: Aggiornamento File È emersa una seconda problematica legata alle stesse tre bilance, che non disponevano del file RGI aggiornato, impedendo la ricezione delle variazioni. Alle 11:30 sono stati conclusi i test con Salvatore, inclusa la verifica sulla trasmissione delle variazioni. Statistiche: In questo lasso di tempo sono state effettuate 30 chiamate, tutte risolte rapidamente. Pomeriggio: Problema di Connessione Verso le 12:50, Borello (Castiglione 1) ha segnalato una bilancia offline. Diagnosi: Dopo vari test con diversi cavi internet, il problema è stato identificato nel cavetto difettoso. Durata intervento: 20 minuti.
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-08 (Lunedì)
+Ticket: 1 | Tempo registrato: 4h
+--------------------------------------------------------------------------------
+  [TK2026060057] 11:30-15:30 (4h) | borello sede | Enea Beheluli
+    Avviata migrazione di massa su tutti i punti vendita per il trasferimento di un file di configurazione della bilanciae il riavvio del servizio che lo gestisce. Il file è il lineadata, abbiamo apportato una modifica in modo da permettere la modifica della sezione di un determinato articolo della bilancia
+
+--------------------------------------------------------------------------------
+DATA: 2026-06-09 (Martedì)
+Ticket: 1 | Tempo registrato: 15m
+--------------------------------------------------------------------------------
+  [TK2026060060] 10:50-11:05 (15m) | BORELLO VILLANOVA 1 | Daniel Mihai
+    Richiesta di assistenza per quanto riguarda le nuove variazioni, dopo un attento controllo dei parametri , la bilancia funzionava correttamente ma il file aveva dei capi con valori non attesi dalla bilancia aspettiamo aggiornamenti da unes
+
+
+================================================================================
+DETTAGLIO COMPLETO TICKET (ELENCO UNIVOCO)
+================================================================================
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050007
+Data: 2026-05-11 | Orario: 07:00 - 10:01 | Durata: 3h 1m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-11_AL_2026-05-11-alex.pdf
+Descrizione: nella settimana corrente si sta organizzando un appuntamento per venerdi , con i direttori tecnici dei supermercati borello e u2 per il passaggio in data Domenica 31 maggio. questo passaggio ad oggi comprende una anagrafica completa da mandare su tutte le bilance borello e relativo aggiornamento di parser (RGI), ad oggi si sta organizzando l'effettiva importazioni dell'anagrafica cliente in modo automatizzare il processo mattinata dedicata a organizzare il file excel di oltre 5000 articoli e individuare i vari punti fondamentali per una importazione completa , importato il file su bilancia ma con problematiche riscontrate . creazione di un tracciato di qr code e test di stampa
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050015
+Data: 2026-05-12 | Orario: 07:00 - 15:30 | Durata: 8h 30m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-12_AL_2026-05-12-alex.pdf
+Descrizione: creazione script per decodificater i prodotti da excel a csv , questo progamma è necessario per convertire in formato xlxs a csv e con campi adeguati per il trasferimento nella bilancia il prgamma consiste enl convertire la tabella PLU che consiste in P038989 in una conversione in P03|8989 per identificare reparto e numero plu per oltre 5000 questo lavoro a permesso di ottimizzare i tempi per il riconoscimento dei prodotti , poi la successiva configurazione nel db della bilancia in Sede da Borello a Castiglione la configurazione è quasi completata mancano i fomrati e il test per con Saslvatore Pergola per i test di venerdi con i Direttori Tecnici di U2
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050010
+Data: 2026-05-13 | Orario: 13:00 - 15:01 | Durata: 2h 1m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-14_AL_2026-05-14-alex.pdf
+Descrizione: nel pomeriggio dedicato a test di importazione e creazione layout , script per parsare campi . NELLA GIORNATA DEL 13/05/2026 QUESTA ATTIVATA SI é COMPLETATA FACENDO DEI TEST DI STAMPA E IL CONTROLLO DEGLI ARTICOLI CON IL DIRETTORE TECNICO SALVATORE PERGOLA , L'ATTIVITA' A POI COMPRESO ANCHE INIZIALIZZAZIONE DATABASE ALBERATURA DELLE SEZIONI CON I DIVERSI USERS DELLA BILANCIA CREAZIONE USERS CREAZIONE FORMATO ETICHETTA PUBBLICITA' In Attesa Cliente
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050034
+Data: 2026-05-14 | Orario: 09:20 - 10:20 | Durata: 1h
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-14_AL_2026-05-14-alex.pdf
+Descrizione: oggi salvatore ha richiesto ultime due modifica per la presentazione di domani con unes le richieste erano accenti non corretti nei prodotti e modifica formato etichetta
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050074
+Data: 2026-05-18 | Orario: 07:00 - 16:00 | Durata: 9h
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-21_AL_2026-05-21-alex.pdf
+Descrizione: nella giornata del 18/05/2026 la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e formati etichetta , per il passaggio da borello a unes attualmente il progetto sta andando a gonfie vele con una creazione di un file batch che ha permesso di " Scannerizzare tutte le bilance attive dal server con i vari reparti e la loro alberatura " dopo di che la creazione di una webapp che permette di aggiungere file da un path e sovrascrivere il database attualmente lo stato del progetto è al 20 % con il file batch completato che ha permesso di avere un report completo di tutte le bilance attive , mentre per quanto riguarda la web app , abbiamo sviluppato la parte del frontend per aggiungere file e inserire i path corretti per sovrascrivere i file dentro la bilancia per questioni organizzative e per velocizzare i tempi questa attività e stata svolta sia dal sottoscritto che dal Sig Enea Beheluli. aggiornamento 21/05/2026 Creazione Web app migrazione bilance — riepilogo import configurazione e database su bilancia Dibal (test: 192.168.1.153, utente Windows CS1200). Interfaccia Pallino verde/rosso — ping automatico ogni 5 secondi sulla bilancia Checkbox per scegliere cosa importare: Database MySQL (backup_sys_datos _20260518_1.sql → sys_datos) LineData.xml → C:\SW1100\RGI BORELLO ETI.dibal + BorelloScontri.dibal → C:\SW1100\DibalFormatosImpresion logo borello.png → C:\SW1100\Pictur esDibal Verifica post-import (file remoti + DB) Riavvio bilancia opzionale dopo import STOP EMERGENZA — interrompe operazione
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050056
+Data: 2026-05-18 | Orario: 07:00 - 15:30 | Durata: 8h 30m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-18_AL_2026-05-18-alex.pdf
+Descrizione: nella giornata di oggi la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e formati etichetta , per il passaggio da borello a unes attualmente il progetto sta andando a gonfie vele con una creazione di un file batch che ha permesso di "Scannerizzare tutte le bilance attive dal server con i vari reparti e la loro alberatura " dopo di che la creazione di una webapp che permette di aggiungere file da un path e sovrascrivere il database attualmente lo stato del progetto è al 20 % con il file batch completato che ha permesso di avere un report completo di tutte le bilance attive , mentre per quanto riguarda la web app , abbiamo sviluppato la parte del frontend per aggiungere file e inserire i path corretti per sovrascrivere i file dentro la bilancia per questioni organizzative e per velocizzare i tempi questa attività e stata svolta sia dal sottoscritto che dal Sig Enea Beheluli.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050078
+Data: 2026-05-21 | Orario: 09:05 - 11:00 | Durata: 1h 55m
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-21_AL_2026-05-21-Enea.pdf
+Descrizione: Mattinata dedicata per continuare il progetto di passaggio di Borello
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050098
+Data: 2026-05-25 | Orario: 11:30 - 13:00 | Durata: 1h 30m
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-25_AL_2026-05-25-Enea.pdf
+Descrizione: Configurato 2 bilance in ufficio per fare i test di funzionamento tra master e slave secondo il nuovo database. Il cambio prevede una configurazione diversa in quanto coesistono piu barcode e piu QRcode nello stesso utente. Test superati correttamente
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050099
+Data: 2026-05-25 | Orario: 14:00 - 17:00 | Durata: 3h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-25_AL_2026-05-25-Enea.pdf
+Descrizione: Pomeriggio dedicato al progetto di migrazione di borello. Test con le bilance, nuove funzionalità aggiunte sul programma di migrazione. Lavoro in team con il collega Mihai
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050093
+Data: 2026-05-26 | Orario: 07:05 - 15:30 | Durata: 8h 25m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-28_AL_2026-05-28-alex.pdf
+Descrizione: Apro un nuovo ticket per quanto riguarda il progetto della migrazione da borello a unes le attività oggi sono andate a gonfie vele con un nuovo miglioramento del layout e performance di invio del db e file passati a 2 minuti a bilancia in oltre è stata aggiunta tutta la alberatura di tutti i 50 punti vendita il progetto attualmente è al 85 % nella giornata del 26/05/2026 la attività può essere considerata conclusa per quanto riguarda la programmazione nella giornata di oggi abbiamo raggiunto nuovi obbiettivi come : miglioramento interfaccia utente utilizzo di cache del browser per mantenere i dati anche dopo un semplice refresh della pagina e per non rischiare di perdere il progresso della migrazione e log log più precisi e ordinati Uix con icone per ogni negozio che permette di vedere in tempo reale lo stato della migrazione miglioramento delle performance di 15 secondi a bilancia con la possibilità di lavorare fino a un massimo di due bilance contemporaneamente . domani mattina riceveremo un nuovo file da salvatore pergola ,che dovremmo convertire nel nuovo line data nella giornata del 27/05/2026 abbiamo raggiunto diversi obbiettivi : 1 creazione di file config centralizzato per impostazioni del programma test nel server di borello con la bilancia di test in sede da borello creazione dell'eseguibile exe del programma modificato i barcode e qrcode dal db originale miglioramento del uix con dropdown quando un negozio sta facendo l'update. nella giornata del 28/05 è stato installato l eseguibile nel server di borello , ma abbiamo avuto problemi per perdite di funzionalità che si sono perse durante la creazione del exe oggi abbiamo cercato di risolvere questo bug ma con scarsi risultati , e che se non dovessimo riuscirci entro domani , bypassiamo l'exe e caricheremo direttamente il progetto con cartelle esposte . in nuovo ping per verificare che che
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050106
+Data: 2026-05-26 | Orario: 11:00 - 15:00 | Durata: 4h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-26_AL_2026-05-26-Enea.pdf
+Descrizione: Continuazione del progetto di migrazione di Borello a U2. Lavoro in team con collega Mihai
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050102
+Data: 2026-05-26 | Orario: 13:10 - 13:24 | Durata: 14m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-26_AL_2026-05-26-alex.pdf
+Descrizione: organizzato appuntamento per domani : test del programma di migrazione con Salvatore
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050123
+Data: 2026-05-28 | Orario: 11:30 - 12:00 | Durata: 30m
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-28_AL_2026-05-28-Enea.pdf
+Descrizione: Progettato e fatto programmazione con checklist dei negozi che andranno aggiornati questa domenica
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050110
+Data: 2026-05-29 | Orario: 07:00 - 15:40 | Durata: 8h 40m
+Cliente: SEDE
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-05-29_AL_2026-05-29-alex.pdf
+Descrizione: nella mattinata del 27=5/2026 abbiamo fatto diverse chiamate con Slavatore di borello , le richieste sono state multiple test qr code test barcode in cassa nuovo file di variazioni , test programma di migrazione domani mattina ci sarà la conversione del nuovo file e un nuovo test di migrazione le chiamate sono partite alle 8.45 e si sono concluse per le 10:30 nella mattinata del 28/07 abbiamo ricevuto diverse chiamate. le richieste erano , gestione nuovo bzvarp e bzvate (file di variazioni articoli) eseguiti test dei reparti macelleria e pescheria per quanto riguarda i qrcode e barcode . le chiamate sono partite dalle 9 e si sono susseguite durante la gironata fino le 10 AGGIORNAMENTO DEL 29/05/2026 , IL PROGGETO E' PRONTO!! oggi scaricato l'exe nel server , effettuato test su 3 bilance di negozi borello e
+
+--------------------------------------------------------------------------------
+Ticket: TK2026050130
+Data: 2026-05-29 | Orario: 09:30 - 15:30 | Durata: 6h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-29_AL_2026-05-29-Enea.pdf
+Descrizione: Eseguito ultimi controlli e verifiche per la migrazione di Borello a Unes. In data odierna Borello ci comunica nuove direttive sulle configurazioni della bilancia, abbiamo quindi apportato le modifiche necessarie per far funzionare tutto il flusso di lavoro. Eseguito i test in ufficio con piu bilance, controllato formato e presenza del QRcode e anagrafica degli articoli. Isntallato il programma sul server con degli aggiornamenti, installato Python embedded e non installer di dominio dato che ci hanno creato sul server di Borello un utente di servizio e non un utente con privilegi di amminsitratore. Eseguito varie prove in tempo reale per simulare l'attività di domenica su 3 negozi (i quali erano chiusi in orario di pranzo), con successo e sistemato gli ultimi bug riscontrati durante la migrazione. Gli errori erano piccoli, come ad esempio caratteri non ASCII e quindi non riconosciuti dal linguaggio di Mysql, ma importanti da analizzare e risolvere dato che mandavano in blocco tutto il processo di migrazione. Il progetto è concluso e non resta che eseguire la migrazione domenica
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060001
+Data: 2026-05-31 | Orario: 13:30 - 22:00 | Durata: 8h 30m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-03_AL_2026-06-03-alex.pdf
+Descrizione: report del 31/05/2026 obbiettivo migrazione Borello -->Unes ho incominciato il turno alle 13.30 per una mail arrivata da Salvatore per una nuova anagrafica articoli da sostituire nel database ,in questo nuovo foglio ci sono state diverse problematiche perché si sono aggiunte nuove colonne e molti nuovi articoli . dopo avere impiegato circa circa 3 h per ricrea tutto il database con le nuove colonne e nuovi articoli , eravamo pronti per la migrazione , abbiamo provveduto a fare la prima migrazione a castiglione e dopo un ok datoci da Salvatore Pergola siamo partititi con la migrazione totale verso le 18 fino le 21 e poi dalle 21 alle 22 circa abbiamo fatto controlli nei negozi . la migrazione è avvenuta con successo.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060015
+Data: 2026-05-31 | Orario: 15:30 - 22:00 | Durata: 6h 30m
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-05-30_AL_2026-06-03-Enea.pdf
+Descrizione: Attività di migrazione di Borello di domenica 31 Maggio. Nella giornata del 31 abbiamo eseguito la migrazione di Borello a Unes. Sono stati caricati su 290 bilance in 50 negozi il nuovo database di Borello e altri file inerenti al funzionamento della bilancia. Prima della migrazione abbiamo avuto un imprevisto importante che ci ha portato via tempo prezioso ovvero la ricezione di una nuova anagrafica da parte di Unes, dovendo cosi ricostruire il database sulla base del nuovo tracciato. Una volta ricostruito il nuovo database, fatto i test ed eseguito la migrazione su due negozi pilota con esito positivo, abbiamo avviato la migrazione di massa e verificato bilancia per bilancia l'andamento della migrazione. La fine dell'attività è avvenuta con successo alle 22 di sera, nell'ultima ora abbiamo effettuato dei controlli per segnalare eventuali bug.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060002
+Data: 2026-06-01 | Orario: 07:00 - 23:00 | Durata: 16h
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-03_AL_2026-06-03-alex.pdf
+Descrizione: nella giornata del 1/06 ho ricevuto circa 51 chiamate dai vari Pv di assistenza dovute dal nuovo aggiornamento possiamo raggrupparle in questi 2 segmenti: Chiarimento per schermata nuova Plu che non si trovavano in bilancia. quindi per tutto il giorno fino circa le 16 ho ricevuto chiamate per chiarimento e per plu che non si trovavano in schermata , ma che purtroppo non era dato dal nostro aggiornamento ma dal file inviato da unes il 31/05 dove mancavano dei prodotti nei vari PV come ad esempio il pane. poi sono arrivate anche 2 chiamate dai PV con richiesta di intervento per una alberatura sbagliata in ortofrutta i PV erano Robassomero e CastelNuovo don bosco nel pomeriggio invece ho ricevuto sempre chiamate di chiarimento che si sono prolungate fino le 20 di cui una in particolare ha fatto nascere un problema per quanto riguarda la chiusura serale, dopo di che ho dovuto fare una nuova migrazione di bilance che è partito dalle 21 fino le 23 per le bilance della gastronomia e macelleria che avevano un bug nella schermata della chiusura serale. in seguito faro un report delle chiamate ricevute nel pomeriggio Borrello Villanova D Asti 17:00- 17:20 richiesta di assistenza per una bilancia che aveva smesso di funzionare la stampante ,
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060003
+Data: 2026-06-02 | Orario: 07:00 - 08:20 | Durata: 1h 20m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-03_AL_2026-06-03-alex.pdf
+Descrizione: Nella giornata del 2/06/2026 , ho chiamato piu negozi per verificare che la migrazione del 1/06 fosse avvenuta con successo. il controllo è durato dalle 7:00 fino le 8.20 circa prima della apertura del negozio, i negozi chiamati sono stati corso Moncalieri , la morra , Rosta
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060040
+Data: 2026-06-05 | Orario: 07:00 - 15:37 | Durata: 8h 37m
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-05_AL_2026-06-05-alex.pdf
+Descrizione: Salvatore di borello ha chiesto un nuovo invio massivo di variazioni a tute le bilance , ma il nuovo file presentava delle anomalie , si è trovato ad usare i vecchi bzvarp e bzvate a questi file mancano di un campo univoco che abbiamo usato nella prima importazione massiva in csv , questa sera dovremmo fare una nuova migrazione per fixare questo problema . al mattino abbia dedicato al miglioramento del nuovo layout della ortofrutta a cui è piaciuto molto l'ultimo aggiornamento
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060042
+Data: 2026-06-05 | Orario: 09:10 - 09:30 | Durata: 20m
+Cliente: BORELLO VIA PILO
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-06-05_AL_2026-06-05-Enea.pdf
+Descrizione: Chiamata del punto vendita per 2 problemi in Ortofrutta. La bilancia non non riusciva a stampare le etichette e l'anagrafica non conteneva nessun dato sulla tara fissa dei prodotti, organizzato in accordi con Borello aggiornamento questa sera (05/06/2026) in concomitanza con la chisura dei punti vendita alle 21.00 per un invio massivo dei dati mancanti
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060045
+Data: 2026-06-05 | Orario: 11:00 - 13:00 | Durata: 2h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-06-05_AL_2026-06-05-Enea.pdf
+Descrizione: Effettuato aggiornamento sull'applicativo di migrazione di Borello. Implementato una funzione di selezione rapida dei punti vendita da migrare in base al loro indirizzo ip, in base all'alberatura master/slave e in base al reparto. Migliorata anche il frontend di questa sezione. Ora per le migrazioni future (come quella di questa sera 05/06/2026) sarà molto piu facile poter migrare una cerchia precisa e mirata di bilance.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060048
+Data: 2026-06-05 | Orario: 15:00 - 18:00 | Durata: 3h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-06-05_AL_2026-06-05-Enea.pdf
+Descrizione: In seguito a una richeista di Borello è stato svolto un ulteriore lavoro sul database delle bilance. Il cliente ci ha fornito (per l'ennesima volta) un nuovo tracciato di file da dover caricare sulle bilance in modo da poter aggiornare i dati degli articoli al loro interno. Questo file non è però compatibile con la nuova anagrafica imposta da Unes. Abbiamo pertanto ricostruito il database della bilancia, intrecciando i codici degli articoli di unes con quelli di Borello, mantenendo però le stesse informazioni, in questo modo il cliente potrà d'ora in poi modificare prezzi e altre info esattamente come faceva in passato. Questa nuova implementazione, in accordo con Borello, richiederà un ulteriore aggiornamento serale, ovvero questa sera 05/06/2026 verso le 21.00 in concomitanza con la chiusura dei punti vendita. La migrazione prevederà l'importazione su tutte le bilance del nuovo database, un nuovo liendata (ovvero il file che gesisce i tracciati in entrata) e vari bug sui layout di vendita riscontrati durante questa settimana.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060056
+Data: 2026-06-05 | Orario: 21:00 - 23:00 | Durata: 2h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-06-06_AL_2026-06-08-Enea.pdf
+Descrizione: Aggiornamento Borello: In data 05/06/2026 ho aggiornato, migrando un nuovo database e linedata (file che gestisce le variazioni degli articoli), su tutte le bilance di Borello. Il database è stato preparato Venerdi Pomeriggio (in seguito alla nuova richiesta di Borello), al quale sono stati modificati i codici degli articoli e altre informazioni. L'aggiornamento è durato dalle 21:00 alle 23:00, sono stati testati i punti vendita per corretto funzionamento
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060049
+Data: 2026-06-06 | Orario: 07:00 - 13:00 | Durata: 6h
+Cliente: borello sede
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-08_AL_2026-06-08-alex.pdf
+Descrizione: Mattina sabato 6/06/2026: Avvio Test La giornata è iniziata alle 07:00 con i test nei punti vendita di Moncalieri e La Morra. Entrambi i negozi non presentavano problematiche all'avvio. Primo Intervento: Corruzione Firmware Alle 07:25, Salvatore ha segnalato un problema in tre punti vendita (Castiglione 2, Venaria 2, Via Pilo). Causa: A seguito della migrazione, le tre bilance avevano il firmware corrotto. Azione: Reinstallazione del firmware su tutti i dispositivi. Risoluzione: Le bilance sono tornate funzionanti. Conclusione fase: Questa prima parte della migrazione è terminata alle 09:30. Seconda Fase: Aggiornamento File È emersa una seconda problematica legata alle stesse tre bilance, che non disponevano del file RGI aggiornato, impedendo la ricezione delle variazioni. Alle 11:30 sono stati conclusi i test con Salvatore, inclusa la verifica sulla trasmissione delle variazioni. Statistiche: In questo lasso di tempo sono state effettuate 30 chiamate, tutte risolte rapidamente. Pomeriggio: Problema di Connessione Verso le 12:50, Borello (Castiglione 1) ha segnalato una bilancia offline. Diagnosi: Dopo vari test con diversi cavi internet, il problema è stato identificato nel cavetto difettoso. Durata intervento: 20 minuti.
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060057
+Data: 2026-06-08 | Orario: 11:30 - 15:30 | Durata: 4h
+Cliente: borello sede
+Dipendente: Enea Beheluli
+Fonte: report_ticket_DAL_2026-06-06_AL_2026-06-08-Enea.pdf
+Descrizione: Avviata migrazione di massa su tutti i punti vendita per il trasferimento di un file di configurazione della bilanciae il riavvio del servizio che lo gestisce. Il file è il lineadata, abbiamo apportato una modifica in modo da permettere la modifica della sezione di un determinato articolo della bilancia
+
+--------------------------------------------------------------------------------
+Ticket: TK2026060060
+Data: 2026-06-09 | Orario: 10:50 - 11:05 | Durata: 15m
+Cliente: BORELLO VILLANOVA 1
+Dipendente: Daniel Mihai
+Fonte: report_ticket_DAL_2026-06-09_AL_2026-06-09-alex.pdf
+Descrizione: Richiesta di assistenza per quanto riguarda le nuove variazioni, dopo un attento controllo dei parametri , la bilancia funzionava correttamente ma il file aveva dei capi con valori non attesi dalla bilancia aspettiamo aggiornamenti da unes
+
+
+================================================================================
+RIASSUNTO GENERALE
+================================================================================
+
+Periodo coperto: 2026-05-11 -> 2026-06-09
+Giorni con attività migrazione Borello: 17
+Totale ticket migrazione Borello (univoci): 27
+Tempo totale registrato sui ticket: 124h 48m (7488 minuti)
+
+SINTESI DEL PROGETTO
+----------------------------------------
+
+Migrazione parco bilance Borello (~290 unità, ~50 punti vendita) verso Unes/U2: webapp migrazione massiva, anagrafica 5000+ articoli, go-live 31/05, stabilizzazione e migrazioni serali fino all'8/06.
+
+FASI PRINCIPALI:
+
+  11-15 maggio 2026 - Pianificazione e preparazione anagrafica
+    • Organizzazione passaggio 31/05 con direttori tecnici Borello/U2
+    • Import Excel 5000+ articoli, script parser PLU, tracciato QR code
+    • Configurazione DB, alberatura sezioni, test con Salvatore Pergola
+
+  18-29 maggio 2026 - Sviluppo webapp migrazione (20% → 100%)
+    • Script batch scansione bilance, webapp import massivo
+    • Deploy su server Borello, test QR/barcode, BZVARP/BZVATE
+    • Progetto pronto il 29/05
+
+  31 maggio 2026 - Go-live migrazione massiva
+    • 290 bilance / 50 negozi, ricostruzione DB anagrafica Unes
+    • Migrazione 18:00-21:00 + controlli post-migrazione
+
+  1-8 giugno 2026 - Post-migrazione e migrazioni serali
+    • Assistenza post go-live, remigrazioni serali DB/LineData
+    • Stabilizzazione firmware, migrazione LineData su tutti i PV
+
+TEMPO PER DIPENDENTE (su ticket filtrati, possibili sovrapposizioni lavoro di team):
+  - Daniel Mihai (alex): 90h 3m
+  - Enea Beheluli: 34h 45m
+  - Totale combinato registrato: 124h 48m
+
+NOTE:
+  - Il 31/05/2026 è la data del go-live migrazione massiva Borello → Unes.
+  - Stima originale sviluppo webapp: ~40 ore (ticket TK2026050056).

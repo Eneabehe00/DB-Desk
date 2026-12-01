@@ -168,24 +168,79 @@
                     </div>
                     <div class="form-card-body">
                         <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.referente.label(class="form-label fw-bold") }}
+                                {{ form.referente(class="form-control", placeholder="Nome referente in negozio") }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.codice_punto_vendita.label(class="form-label fw-bold") }}
+                                {{ form.codice_punto_vendita(class="form-control", placeholder="Es. PV-014, NEG-BORELLO") }}
+                            </div>
                             <div class="col-md-4">
                                 {{ form.email.label(class="form-label fw-bold") }}
                                 {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="cliente@esempio.it") }}
                                 {% for error in form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-4">
+                                {{ form.pec.label(class="form-label fw-bold") }}
+                                {{ form.pec(class="form-control" + (" is-invalid" if form.pec.errors else ""), placeholder="pec@esempio.it") }}
+                                {% for error in form.pec.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-4">
                                 {{ form.telefono.label(class="form-label fw-bold") }}
                                 {{ form.telefono(class="form-control", placeholder="06 12345678") }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.telefono_2.label(class="form-label fw-bold") }}
+                                {{ form.telefono_2(class="form-control", placeholder="Altro recapito") }}
                             </div>
                             <div class="col-md-4">
                                 {{ form.cellulare.label(class="form-label fw-bold") }}
                                 {{ form.cellulare(class="form-control", placeholder="334 1234567") }}
                             </div>
+                            <div class="col-md-4">
+                                {{ form.cellulare_2.label(class="form-label fw-bold") }}
+                                {{ form.cellulare_2(class="form-control", placeholder="Secondo cellulare") }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.cellulare_3.label(class="form-label fw-bold") }}
+                                {{ form.cellulare_3(class="form-control", placeholder="Terzo cellulare") }}
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Indirizzo -->
+                <!-- 3. Contratto -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <h5>Contratto</h5>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.tipo_contratto.label(class="form-label fw-bold") }}
+                                {{ form.tipo_contratto(class="form-select") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Orario coperto dal contratto</label>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-6">
+                                        {{ form.fascia_oraria_inizio.label(class="form-label small text-muted mb-1") }}
+                                        {{ form.fascia_oraria_inizio(class="form-control", type="time") }}
+                                    </div>
+                                    <div class="col-6">
+                                        {{ form.fascia_oraria_fine.label(class="form-label small text-muted mb-1") }}
+                                        {{ form.fascia_oraria_fine(class="form-control", type="time") }}
+                                    </div>
+                                </div>
+                                <div class="form-text">Fascia oraria di copertura (opzionale).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Indirizzo -->
                 <div class="form-card">
                     <div class="form-card-header">
                         <i class="bi bi-geo-alt"></i>
@@ -220,7 +275,7 @@
                     </div>
                 </div>
 
-                <!-- 4. Altre Informazioni -->
+                <!-- 5. Altre Informazioni -->
                 <div class="form-card">
                     <div class="form-card-header">
                         <i class="bi bi-info-square"></i>

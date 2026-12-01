@@ -67,6 +67,11 @@ def _para_text(text, max_len=None):
     return escape(plain)
 
 
+def _para_multiline_text(text, max_len=None):
+    """Testo sicuro per Paragraph preservando gli a capo."""
+    return _para_text(text, max_len=max_len).replace('\n', '<br/>')
+
+
 PAGE_W, PAGE_H = A4
 PAGE_PAD = 1.4 * cm       # margine interno header (logo/testi)
 BODY_MARGIN_H = 1.0 * cm  # body e footer (più stretto della pagina piena)
@@ -127,6 +132,26 @@ def _draw_header_logo(cv, logo_path, x, y, width, height):
         preserveAspectRatio=True,
         mask='auto',
     )
+
+
+class NumberedCanvas(rl_canvas.Canvas):
+    """Canvas che aggiunge numerazione corretta anche su PDF multipagina."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._saved_page_states = []
+
+    def showPage(self):
+        self._saved_page_states.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self):
+        page_count = len(self._saved_page_states)
+        for state in self._saved_page_states:
+            self.__dict__.update(state)
+            self._page_count = page_count
+            super().showPage()
+        super().save()
 
 
 def genera_pdf_foglio_tecnico(foglio_id):
@@ -344,7 +369,12 @@ def genera_pdf_foglio_tecnico(foglio_id):
                 f"{foglio.numero_foglio}  ·  "
                 f"Generato il {datetime.now().strftime('%d/%m/%Y %H:%M')}",
             )
-            cv.drawRightString(w - PAGE_PAD, meta_y, "Pag. 1 / 1")
+            total_pages = getattr(cv, '_page_count', None)
+            if total_pages:
+                page_label = f"Pag. {cv.getPageNumber()} / {total_pages}"
+            else:
+                page_label = f"Pag. {cv.getPageNumber()}"
+            cv.drawRightString(w - PAGE_PAD, meta_y, page_label)
 
             sign_y = C_FOOTER_META_H + 0.38 * cm
             sign_gap = 0.4 * cm
@@ -452,23 +482,34 @@ def genera_pdf_foglio_tecnico(foglio_id):
         story.append(Spacer(1, 3))
 
         indirizzo = foglio.indirizzo_intervento or VALORE_ASSENTE
-        durata_km = (
-            f"{foglio.durata_intervento or '—'} min  /  "
-            f"{foglio.km_percorsi or '—'} km"
+        durata_intervento = (
+            f"{foglio.durata_intervento} min"
+            if foglio.durata_intervento is not None else VALORE_ASSENTE
         )
-        col3 = CONTENT_W / 3
+        km_percorsi = (
+            f"{foglio.km_percorsi} km"
+            if foglio.km_percorsi is not None else VALORE_ASSENTE
+        )
+        # Cliente più largo (50%) così il nome completo non viene tagliato
+        col_cli = CONTENT_W * 0.50
+        col_side = CONTENT_W * 0.25
 
+        cliente_nome_completo = (
+            _para_text(foglio.cliente.ragione_sociale)
+            if foglio.cliente and foglio.cliente.ragione_sociale
+            else VALORE_ASSENTE
+        )
         row1 = [
-            lv_cell("Cliente",  foglio.cliente.ragione_sociale[:40] if foglio.cliente else VALORE_ASSENTE),
+            lv_cell("Cliente", cliente_nome_completo),
             lv_cell("Tecnico",  f"{foglio.tecnico.first_name} {foglio.tecnico.last_name}"),
             lv_cell("Categoria", foglio.categoria or "Intervento"),
         ]
         row2 = [
-            lv_cell("Indirizzo intervento", indirizzo[:50]),
-            lv_cell("Durata / Km percorsi", durata_km),
+            lv_cell("Indirizzo intervento", _para_text(indirizzo, 80)),
+            lv_cell("Durata intervento", durata_intervento),
+            lv_cell("Km percorsi", km_percorsi),
         ]
-        t_intervento = card_table([row1, row2], [col3, col3, col3])
-        t_intervento.setStyle(TableStyle([('SPAN', (0, 1), (1, 1))]))
+        t_intervento = card_table([row1, row2], [col_cli, col_side, col_side])
         story.append(t_intervento)
         story.append(Spacer(1, 8))
 
@@ -482,7 +523,7 @@ def genera_pdf_foglio_tecnico(foglio_id):
         if desc_text:
             story.append(section_label("Descrizione intervento"))
             story.append(Spacer(1, 3))
-            story.append(plain_card(Paragraph(desc_text[:300], S_BODY)))
+            story.append(plain_card(Paragraph(_para_multiline_text(desc_text), S_BODY)))
             story.append(Spacer(1, 8))
 
         # ── 4. Card: Macchine | Ricambi (2 colonne) ──────────────────────
@@ -676,6 +717,7 @@ def genera_pdf_foglio_tecnico(foglio_id):
             story,
             onFirstPage=draw_header_footer,
             onLaterPages=draw_header_footer,
+            canvasmaker=NumberedCanvas,
         )
 
         # ── Aggiorna DB ───────────────────────────────────────────────────

@@ -1,47 +1,556 @@
-2026-04-13 07:42:08 - apscheduler.scheduler - INFO - [base.py:454] - Adding job tentatively -- it will be properly scheduled when the scheduler starts
-2026-04-13 07:42:08 - apscheduler.scheduler - INFO - [base.py:895] - Added job "Import Email Automatico" to job store "default"
-2026-04-13 07:42:08 - apscheduler.scheduler - INFO - [base.py:181] - Scheduler started
-2026-04-13 07:42:08 - app.services.scheduler - INFO - [scheduler.py:47] - Email import scheduler avviato - polling ogni 10 secondi
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:99] - ======================================================================
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:100] - DB-Desk - Avvio Server di Produzione (Waitress)
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:101] - ======================================================================
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:102] - Ambiente: production
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:103] - Host: 192.168.191.74
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:104] - Porta: 5000
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:105] - URL: http://192.168.191.74:5000
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:106] - Threads: 4
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:107] - Channel Timeout: 120s
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:108] - Connection Limit: 100
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:109] - Debug Mode: False
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:110] - Log Directory: C:\DB-Desk\logs
-2026-04-13 07:42:08 - __main__ - INFO - [wsgi.py:111] - ======================================================================
-2026-04-13 07:42:08 - __main__ - ERROR - [wsgi.py:127] - Errore durante l'esecuzione del server: [WinError 10049] Indirizzo richiesto non valido nel proprio contesto
-Traceback (most recent call last):
-  File "C:\DB-Desk\wsgi.py", line 114, in main
-    serve(
-    ~~~~~^
-        app,
-        ^^^^
-    ...<5 lines>...
-        url_scheme='http'
-        ^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\Users\ammin\AppData\Local\Programs\Python\Python313\Lib\site-packages\waitress\__init__.py", line 13, in serve
-    server = _server(app, **kw)
-  File "C:\Users\ammin\AppData\Local\Programs\Python\Python313\Lib\site-packages\waitress\server.py", line 78, in create_server
-    last_serv = TcpWSGIServer(
-        application,
-    ...<5 lines>...
-        sockinfo=sockinfo,
-    )
-  File "C:\Users\ammin\AppData\Local\Programs\Python\Python313\Lib\site-packages\waitress\server.py", line 243, in __init__
-    self.bind_server_socket()
-    ~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "C:\Users\ammin\AppData\Local\Programs\Python\Python313\Lib\site-packages\waitress\server.py", line 364, in bind_server_socket
-    self.bind(sockaddr)
-    ~~~~~~~~~^^^^^^^^^^
-  File "C:\Users\ammin\AppData\Local\Programs\Python\Python313\Lib\site-packages\waitress\wasyncore.py", line 395, in bind
-    return self.socket.bind(addr)
-           ~~~~~~~~~~~~~~~~^^^^^^
-OSError: [WinError 10049] Indirizzo richiesto non valido nel proprio contesto
+2026-08-05 00:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:08:53 CEST)" (scheduled at 2026-08-05 00:03:53.198504+02:00)
+2026-08-05 00:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:04:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-04 23:58:53): 0 messaggi da processare
+2026-08-05 00:04:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:04:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:08:53 CEST)" executed successfully
+2026-08-05 00:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:13:53 CEST)" (scheduled at 2026-08-05 00:08:53.198504+02:00)
+2026-08-05 00:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:03:53): 0 messaggi da processare
+2026-08-05 00:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:13:53 CEST)" executed successfully
+2026-08-05 00:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:18:53 CEST)" (scheduled at 2026-08-05 00:13:53.198504+02:00)
+2026-08-05 00:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:14:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:08:53): 0 messaggi da processare
+2026-08-05 00:14:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:14:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:18:53 CEST)" executed successfully
+2026-08-05 00:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:23:53 CEST)" (scheduled at 2026-08-05 00:18:53.198504+02:00)
+2026-08-05 00:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:19:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:13:53): 0 messaggi da processare
+2026-08-05 00:19:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:19:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:23:53 CEST)" executed successfully
+2026-08-05 00:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:28:53 CEST)" (scheduled at 2026-08-05 00:23:53.198504+02:00)
+2026-08-05 00:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:24:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:18:53): 0 messaggi da processare
+2026-08-05 00:24:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:24:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:28:53 CEST)" executed successfully
+2026-08-05 00:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:33:53 CEST)" (scheduled at 2026-08-05 00:28:53.198504+02:00)
+2026-08-05 00:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:29:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:23:53): 0 messaggi da processare
+2026-08-05 00:29:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:29:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:33:53 CEST)" executed successfully
+2026-08-05 00:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:38:53 CEST)" (scheduled at 2026-08-05 00:33:53.198504+02:00)
+2026-08-05 00:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:28:53): 0 messaggi da processare
+2026-08-05 00:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:38:53 CEST)" executed successfully
+2026-08-05 00:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:43:53 CEST)" (scheduled at 2026-08-05 00:38:53.198504+02:00)
+2026-08-05 00:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:39:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:33:53): 0 messaggi da processare
+2026-08-05 00:39:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:39:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:43:53 CEST)" executed successfully
+2026-08-05 00:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:48:53 CEST)" (scheduled at 2026-08-05 00:43:53.198504+02:00)
+2026-08-05 00:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:44:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:38:53): 0 messaggi da processare
+2026-08-05 00:44:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:44:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:48:53 CEST)" executed successfully
+2026-08-05 00:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:53:53 CEST)" (scheduled at 2026-08-05 00:48:53.198504+02:00)
+2026-08-05 00:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:49:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:43:53): 0 messaggi da processare
+2026-08-05 00:49:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:49:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:53:53 CEST)" executed successfully
+2026-08-05 00:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:58:53 CEST)" (scheduled at 2026-08-05 00:53:53.198504+02:00)
+2026-08-05 00:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:54:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:48:53): 0 messaggi da processare
+2026-08-05 00:54:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:54:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 00:58:53 CEST)" executed successfully
+2026-08-05 00:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:03:53 CEST)" (scheduled at 2026-08-05 00:58:53.198504+02:00)
+2026-08-05 00:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 00:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 00:59:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:53:53): 0 messaggi da processare
+2026-08-05 00:59:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 00:59:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:03:53 CEST)" executed successfully
+2026-08-05 01:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:08:53 CEST)" (scheduled at 2026-08-05 01:03:53.198504+02:00)
+2026-08-05 01:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:04:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 00:58:53): 0 messaggi da processare
+2026-08-05 01:04:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:04:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:08:53 CEST)" executed successfully
+2026-08-05 01:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:13:53 CEST)" (scheduled at 2026-08-05 01:08:53.198504+02:00)
+2026-08-05 01:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:03:53): 0 messaggi da processare
+2026-08-05 01:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:13:53 CEST)" executed successfully
+2026-08-05 01:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:18:53 CEST)" (scheduled at 2026-08-05 01:13:53.198504+02:00)
+2026-08-05 01:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:14:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:08:53): 0 messaggi da processare
+2026-08-05 01:14:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:14:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:18:53 CEST)" executed successfully
+2026-08-05 01:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:23:53 CEST)" (scheduled at 2026-08-05 01:18:53.198504+02:00)
+2026-08-05 01:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:19:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:13:53): 0 messaggi da processare
+2026-08-05 01:19:07 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:19:07 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:23:53 CEST)" executed successfully
+2026-08-05 01:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:28:53 CEST)" (scheduled at 2026-08-05 01:23:53.198504+02:00)
+2026-08-05 01:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:24:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:18:53): 0 messaggi da processare
+2026-08-05 01:24:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:24:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:28:53 CEST)" executed successfully
+2026-08-05 01:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:33:53 CEST)" (scheduled at 2026-08-05 01:28:53.198504+02:00)
+2026-08-05 01:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:23:53): 0 messaggi da processare
+2026-08-05 01:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:33:53 CEST)" executed successfully
+2026-08-05 01:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:38:53 CEST)" (scheduled at 2026-08-05 01:33:53.198504+02:00)
+2026-08-05 01:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:28:53): 0 messaggi da processare
+2026-08-05 01:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:38:53 CEST)" executed successfully
+2026-08-05 01:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:43:53 CEST)" (scheduled at 2026-08-05 01:38:53.198504+02:00)
+2026-08-05 01:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:39:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:33:53): 0 messaggi da processare
+2026-08-05 01:39:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:39:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:43:53 CEST)" executed successfully
+2026-08-05 01:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:48:53 CEST)" (scheduled at 2026-08-05 01:43:53.198504+02:00)
+2026-08-05 01:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:44:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:38:53): 0 messaggi da processare
+2026-08-05 01:44:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:44:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:48:53 CEST)" executed successfully
+2026-08-05 01:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:53:53 CEST)" (scheduled at 2026-08-05 01:48:53.198504+02:00)
+2026-08-05 01:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:43:53): 0 messaggi da processare
+2026-08-05 01:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:53:53 CEST)" executed successfully
+2026-08-05 01:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:58:53 CEST)" (scheduled at 2026-08-05 01:53:53.198504+02:00)
+2026-08-05 01:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:54:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:48:53): 0 messaggi da processare
+2026-08-05 01:54:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:54:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 01:58:53 CEST)" executed successfully
+2026-08-05 01:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:03:53 CEST)" (scheduled at 2026-08-05 01:58:53.198504+02:00)
+2026-08-05 01:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 01:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 01:59:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:53:53): 0 messaggi da processare
+2026-08-05 01:59:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 01:59:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:03:53 CEST)" executed successfully
+2026-08-05 02:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:08:53 CEST)" (scheduled at 2026-08-05 02:03:53.198504+02:00)
+2026-08-05 02:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:04:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 01:58:53): 0 messaggi da processare
+2026-08-05 02:04:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:04:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:08:53 CEST)" executed successfully
+2026-08-05 02:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:13:53 CEST)" (scheduled at 2026-08-05 02:08:53.198504+02:00)
+2026-08-05 02:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:09:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:03:53): 0 messaggi da processare
+2026-08-05 02:09:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:09:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:13:53 CEST)" executed successfully
+2026-08-05 02:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:18:53 CEST)" (scheduled at 2026-08-05 02:13:53.198504+02:00)
+2026-08-05 02:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:14:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:08:53): 0 messaggi da processare
+2026-08-05 02:14:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:14:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:18:53 CEST)" executed successfully
+2026-08-05 02:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:23:53 CEST)" (scheduled at 2026-08-05 02:18:53.198504+02:00)
+2026-08-05 02:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:19:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:13:53): 0 messaggi da processare
+2026-08-05 02:19:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:19:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:23:53 CEST)" executed successfully
+2026-08-05 02:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:28:53 CEST)" (scheduled at 2026-08-05 02:23:53.198504+02:00)
+2026-08-05 02:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:24:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:18:53): 0 messaggi da processare
+2026-08-05 02:24:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:24:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:28:53 CEST)" executed successfully
+2026-08-05 02:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:33:53 CEST)" (scheduled at 2026-08-05 02:28:53.198504+02:00)
+2026-08-05 02:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:29:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:23:53): 0 messaggi da processare
+2026-08-05 02:29:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:29:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:33:53 CEST)" executed successfully
+2026-08-05 02:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:38:53 CEST)" (scheduled at 2026-08-05 02:33:53.198504+02:00)
+2026-08-05 02:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:28:53): 0 messaggi da processare
+2026-08-05 02:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:38:53 CEST)" executed successfully
+2026-08-05 02:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:43:53 CEST)" (scheduled at 2026-08-05 02:38:53.198504+02:00)
+2026-08-05 02:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:39:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:33:53): 0 messaggi da processare
+2026-08-05 02:39:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:39:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:43:53 CEST)" executed successfully
+2026-08-05 02:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:48:53 CEST)" (scheduled at 2026-08-05 02:43:53.198504+02:00)
+2026-08-05 02:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:44:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:38:53): 0 messaggi da processare
+2026-08-05 02:44:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:44:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:48:53 CEST)" executed successfully
+2026-08-05 02:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:53:53 CEST)" (scheduled at 2026-08-05 02:48:53.198504+02:00)
+2026-08-05 02:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:43:53): 0 messaggi da processare
+2026-08-05 02:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:53:53 CEST)" executed successfully
+2026-08-05 02:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:58:53 CEST)" (scheduled at 2026-08-05 02:53:53.198504+02:00)
+2026-08-05 02:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:54:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:48:53): 0 messaggi da processare
+2026-08-05 02:54:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:54:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 02:58:53 CEST)" executed successfully
+2026-08-05 02:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:03:53 CEST)" (scheduled at 2026-08-05 02:58:53.198504+02:00)
+2026-08-05 02:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 02:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 02:59:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:53:53): 0 messaggi da processare
+2026-08-05 02:59:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 02:59:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:03:53 CEST)" executed successfully
+2026-08-05 03:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:08:53 CEST)" (scheduled at 2026-08-05 03:03:53.198504+02:00)
+2026-08-05 03:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:04:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 02:58:53): 0 messaggi da processare
+2026-08-05 03:04:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:04:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:08:53 CEST)" executed successfully
+2026-08-05 03:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:13:53 CEST)" (scheduled at 2026-08-05 03:08:53.198504+02:00)
+2026-08-05 03:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:03:53): 0 messaggi da processare
+2026-08-05 03:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:13:53 CEST)" executed successfully
+2026-08-05 03:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:18:53 CEST)" (scheduled at 2026-08-05 03:13:53.198504+02:00)
+2026-08-05 03:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:14:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:08:53): 0 messaggi da processare
+2026-08-05 03:14:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:14:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:18:53 CEST)" executed successfully
+2026-08-05 03:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:23:53 CEST)" (scheduled at 2026-08-05 03:18:53.198504+02:00)
+2026-08-05 03:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:19:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:13:53): 0 messaggi da processare
+2026-08-05 03:19:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:19:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:23:53 CEST)" executed successfully
+2026-08-05 03:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:28:53 CEST)" (scheduled at 2026-08-05 03:23:53.198504+02:00)
+2026-08-05 03:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:24:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:18:53): 0 messaggi da processare
+2026-08-05 03:24:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:24:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:28:53 CEST)" executed successfully
+2026-08-05 03:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:33:53 CEST)" (scheduled at 2026-08-05 03:28:53.198504+02:00)
+2026-08-05 03:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:23:53): 0 messaggi da processare
+2026-08-05 03:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:33:53 CEST)" executed successfully
+2026-08-05 03:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:38:53 CEST)" (scheduled at 2026-08-05 03:33:53.198504+02:00)
+2026-08-05 03:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:28:53): 0 messaggi da processare
+2026-08-05 03:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:38:53 CEST)" executed successfully
+2026-08-05 03:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:43:53 CEST)" (scheduled at 2026-08-05 03:38:53.198504+02:00)
+2026-08-05 03:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:39:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:33:53): 0 messaggi da processare
+2026-08-05 03:39:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:39:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:43:53 CEST)" executed successfully
+2026-08-05 03:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:48:53 CEST)" (scheduled at 2026-08-05 03:43:53.198504+02:00)
+2026-08-05 03:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:44:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:38:53): 0 messaggi da processare
+2026-08-05 03:44:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:44:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:48:53 CEST)" executed successfully
+2026-08-05 03:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:53:53 CEST)" (scheduled at 2026-08-05 03:48:53.198504+02:00)
+2026-08-05 03:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:43:53): 0 messaggi da processare
+2026-08-05 03:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:53:53 CEST)" executed successfully
+2026-08-05 03:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:58:53 CEST)" (scheduled at 2026-08-05 03:53:53.198504+02:00)
+2026-08-05 03:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:54:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:48:53): 0 messaggi da processare
+2026-08-05 03:54:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:54:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 03:58:53 CEST)" executed successfully
+2026-08-05 03:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:03:53 CEST)" (scheduled at 2026-08-05 03:58:53.198504+02:00)
+2026-08-05 03:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 03:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 03:59:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:53:53): 0 messaggi da processare
+2026-08-05 03:59:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 03:59:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:03:53 CEST)" executed successfully
+2026-08-05 04:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:08:53 CEST)" (scheduled at 2026-08-05 04:03:53.198504+02:00)
+2026-08-05 04:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:04:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 03:58:53): 0 messaggi da processare
+2026-08-05 04:04:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:04:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:08:53 CEST)" executed successfully
+2026-08-05 04:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:13:53 CEST)" (scheduled at 2026-08-05 04:08:53.198504+02:00)
+2026-08-05 04:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:03:53): 0 messaggi da processare
+2026-08-05 04:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:13:53 CEST)" executed successfully
+2026-08-05 04:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:18:53 CEST)" (scheduled at 2026-08-05 04:13:53.198504+02:00)
+2026-08-05 04:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:14:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:08:53): 0 messaggi da processare
+2026-08-05 04:14:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:14:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:18:53 CEST)" executed successfully
+2026-08-05 04:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:23:53 CEST)" (scheduled at 2026-08-05 04:18:53.198504+02:00)
+2026-08-05 04:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:19:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:13:53): 0 messaggi da processare
+2026-08-05 04:19:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:19:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:23:53 CEST)" executed successfully
+2026-08-05 04:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:28:53 CEST)" (scheduled at 2026-08-05 04:23:53.198504+02:00)
+2026-08-05 04:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:24:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:18:53): 0 messaggi da processare
+2026-08-05 04:24:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:24:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:28:53 CEST)" executed successfully
+2026-08-05 04:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:33:53 CEST)" (scheduled at 2026-08-05 04:28:53.198504+02:00)
+2026-08-05 04:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:23:53): 0 messaggi da processare
+2026-08-05 04:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:33:53 CEST)" executed successfully
+2026-08-05 04:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:38:53 CEST)" (scheduled at 2026-08-05 04:33:53.198504+02:00)
+2026-08-05 04:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:28:53): 0 messaggi da processare
+2026-08-05 04:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:38:53 CEST)" executed successfully
+2026-08-05 04:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:43:53 CEST)" (scheduled at 2026-08-05 04:38:53.198504+02:00)
+2026-08-05 04:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:39:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:33:53): 0 messaggi da processare
+2026-08-05 04:39:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:39:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:43:53 CEST)" executed successfully
+2026-08-05 04:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:48:53 CEST)" (scheduled at 2026-08-05 04:43:53.198504+02:00)
+2026-08-05 04:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:44:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:38:53): 0 messaggi da processare
+2026-08-05 04:44:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:44:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:48:53 CEST)" executed successfully
+2026-08-05 04:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:53:53 CEST)" (scheduled at 2026-08-05 04:48:53.198504+02:00)
+2026-08-05 04:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:43:53): 0 messaggi da processare
+2026-08-05 04:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:53:53 CEST)" executed successfully
+2026-08-05 04:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:58:53 CEST)" (scheduled at 2026-08-05 04:53:53.198504+02:00)
+2026-08-05 04:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:54:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:48:53): 0 messaggi da processare
+2026-08-05 04:54:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:54:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 04:58:53 CEST)" executed successfully
+2026-08-05 04:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:03:53 CEST)" (scheduled at 2026-08-05 04:58:53.198504+02:00)
+2026-08-05 04:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 04:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 04:59:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:53:53): 0 messaggi da processare
+2026-08-05 04:59:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 04:59:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:03:53 CEST)" executed successfully
+2026-08-05 05:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:08:53 CEST)" (scheduled at 2026-08-05 05:03:53.198504+02:00)
+2026-08-05 05:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:04:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 04:58:53): 0 messaggi da processare
+2026-08-05 05:04:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:04:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:08:53 CEST)" executed successfully
+2026-08-05 05:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:13:53 CEST)" (scheduled at 2026-08-05 05:08:53.198504+02:00)
+2026-08-05 05:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:03:53): 0 messaggi da processare
+2026-08-05 05:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:13:53 CEST)" executed successfully
+2026-08-05 05:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:18:53 CEST)" (scheduled at 2026-08-05 05:13:53.198504+02:00)
+2026-08-05 05:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:14:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:08:53): 0 messaggi da processare
+2026-08-05 05:14:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:14:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:18:53 CEST)" executed successfully
+2026-08-05 05:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:23:53 CEST)" (scheduled at 2026-08-05 05:18:53.198504+02:00)
+2026-08-05 05:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:19:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:13:53): 0 messaggi da processare
+2026-08-05 05:19:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:19:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:23:53 CEST)" executed successfully
+2026-08-05 05:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:28:53 CEST)" (scheduled at 2026-08-05 05:23:53.198504+02:00)
+2026-08-05 05:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:24:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:18:53): 0 messaggi da processare
+2026-08-05 05:24:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:24:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:28:53 CEST)" executed successfully
+2026-08-05 05:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:33:53 CEST)" (scheduled at 2026-08-05 05:28:53.198504+02:00)
+2026-08-05 05:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:23:53): 0 messaggi da processare
+2026-08-05 05:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:33:53 CEST)" executed successfully
+2026-08-05 05:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:38:53 CEST)" (scheduled at 2026-08-05 05:33:53.198504+02:00)
+2026-08-05 05:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:28:53): 0 messaggi da processare
+2026-08-05 05:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:38:53 CEST)" executed successfully
+2026-08-05 05:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:43:53 CEST)" (scheduled at 2026-08-05 05:38:53.198504+02:00)
+2026-08-05 05:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:39:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:33:53): 0 messaggi da processare
+2026-08-05 05:39:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:39:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:43:53 CEST)" executed successfully
+2026-08-05 05:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:48:53 CEST)" (scheduled at 2026-08-05 05:43:53.198504+02:00)
+2026-08-05 05:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:44:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:38:53): 0 messaggi da processare
+2026-08-05 05:44:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:44:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:48:53 CEST)" executed successfully
+2026-08-05 05:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:53:53 CEST)" (scheduled at 2026-08-05 05:48:53.198504+02:00)
+2026-08-05 05:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:43:53): 0 messaggi da processare
+2026-08-05 05:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:53:53 CEST)" executed successfully
+2026-08-05 05:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:58:53 CEST)" (scheduled at 2026-08-05 05:53:53.198504+02:00)
+2026-08-05 05:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:54:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:48:53): 0 messaggi da processare
+2026-08-05 05:54:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:54:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 05:58:53 CEST)" executed successfully
+2026-08-05 05:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:03:53 CEST)" (scheduled at 2026-08-05 05:58:53.198504+02:00)
+2026-08-05 05:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 05:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 05:59:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:53:53): 0 messaggi da processare
+2026-08-05 05:59:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 05:59:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:03:53 CEST)" executed successfully
+2026-08-05 06:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:08:53 CEST)" (scheduled at 2026-08-05 06:03:53.198504+02:00)
+2026-08-05 06:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:04:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 05:58:53): 0 messaggi da processare
+2026-08-05 06:04:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:04:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:08:53 CEST)" executed successfully
+2026-08-05 06:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:13:53 CEST)" (scheduled at 2026-08-05 06:08:53.198504+02:00)
+2026-08-05 06:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:03:53): 0 messaggi da processare
+2026-08-05 06:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:13:53 CEST)" executed successfully
+2026-08-05 06:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:18:53 CEST)" (scheduled at 2026-08-05 06:13:53.198504+02:00)
+2026-08-05 06:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:14:06 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:08:53): 0 messaggi da processare
+2026-08-05 06:14:06 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:14:06 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:18:53 CEST)" executed successfully
+2026-08-05 06:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:23:53 CEST)" (scheduled at 2026-08-05 06:18:53.198504+02:00)
+2026-08-05 06:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:19:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:13:53): 0 messaggi da processare
+2026-08-05 06:19:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:19:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:23:53 CEST)" executed successfully
+2026-08-05 06:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:28:53 CEST)" (scheduled at 2026-08-05 06:23:53.198504+02:00)
+2026-08-05 06:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:24:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:18:53): 0 messaggi da processare
+2026-08-05 06:24:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:24:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:28:53 CEST)" executed successfully
+2026-08-05 06:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:33:53 CEST)" (scheduled at 2026-08-05 06:28:53.198504+02:00)
+2026-08-05 06:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:23:53): 0 messaggi da processare
+2026-08-05 06:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:33:53 CEST)" executed successfully
+2026-08-05 06:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:38:53 CEST)" (scheduled at 2026-08-05 06:33:53.198504+02:00)
+2026-08-05 06:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:28:53): 0 messaggi da processare
+2026-08-05 06:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:38:53 CEST)" executed successfully
+2026-08-05 06:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:43:53 CEST)" (scheduled at 2026-08-05 06:38:53.198504+02:00)
+2026-08-05 06:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:39:07 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:33:53): 0 messaggi da processare
+2026-08-05 06:39:07 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:39:07 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:43:53 CEST)" executed successfully
+2026-08-05 06:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:48:53 CEST)" (scheduled at 2026-08-05 06:43:53.198504+02:00)
+2026-08-05 06:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:43:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:44:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:38:53): 0 messaggi da processare
+2026-08-05 06:44:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:44:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:48:53 CEST)" executed successfully
+2026-08-05 06:48:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:53:53 CEST)" (scheduled at 2026-08-05 06:48:53.198504+02:00)
+2026-08-05 06:48:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:48:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:49:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:43:53): 0 messaggi da processare
+2026-08-05 06:49:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:49:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:53:53 CEST)" executed successfully
+2026-08-05 06:53:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:58:53 CEST)" (scheduled at 2026-08-05 06:53:53.198504+02:00)
+2026-08-05 06:53:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:53:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:54:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:48:53): 0 messaggi da processare
+2026-08-05 06:54:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:54:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 06:58:53 CEST)" executed successfully
+2026-08-05 06:58:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:03:53 CEST)" (scheduled at 2026-08-05 06:58:53.198504+02:00)
+2026-08-05 06:58:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 06:58:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 06:59:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:53:53): 0 messaggi da processare
+2026-08-05 06:59:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 06:59:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:03:53 CEST)" executed successfully
+2026-08-05 07:03:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:08:53 CEST)" (scheduled at 2026-08-05 07:03:53.198504+02:00)
+2026-08-05 07:03:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:03:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:04:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 06:58:53): 0 messaggi da processare
+2026-08-05 07:04:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:04:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:08:53 CEST)" executed successfully
+2026-08-05 07:08:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:13:53 CEST)" (scheduled at 2026-08-05 07:08:53.198504+02:00)
+2026-08-05 07:08:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:08:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:09:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:03:53): 0 messaggi da processare
+2026-08-05 07:09:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:09:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:13:53 CEST)" executed successfully
+2026-08-05 07:13:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:18:53 CEST)" (scheduled at 2026-08-05 07:13:53.198504+02:00)
+2026-08-05 07:13:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:13:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:14:04 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:08:53): 0 messaggi da processare
+2026-08-05 07:14:04 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:14:04 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:18:53 CEST)" executed successfully
+2026-08-05 07:18:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:23:53 CEST)" (scheduled at 2026-08-05 07:18:53.198504+02:00)
+2026-08-05 07:18:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:18:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:19:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:13:53): 0 messaggi da processare
+2026-08-05 07:19:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:19:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:23:53 CEST)" executed successfully
+2026-08-05 07:23:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:28:53 CEST)" (scheduled at 2026-08-05 07:23:53.198504+02:00)
+2026-08-05 07:23:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:23:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:24:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:18:53): 0 messaggi da processare
+2026-08-05 07:24:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:24:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:28:53 CEST)" executed successfully
+2026-08-05 07:28:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:33:53 CEST)" (scheduled at 2026-08-05 07:28:53.198504+02:00)
+2026-08-05 07:28:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:28:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:29:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:23:53): 0 messaggi da processare
+2026-08-05 07:29:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:29:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:33:53 CEST)" executed successfully
+2026-08-05 07:33:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:38:53 CEST)" (scheduled at 2026-08-05 07:33:53.198504+02:00)
+2026-08-05 07:33:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:33:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:34:05 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:28:53): 0 messaggi da processare
+2026-08-05 07:34:05 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:34:05 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:38:53 CEST)" executed successfully
+2026-08-05 07:38:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:43:53 CEST)" (scheduled at 2026-08-05 07:38:53.198504+02:00)
+2026-08-05 07:38:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:38:53 - app - INFO - [email_importer.py:619] - Trovati 684 messaggi totali nella cartella
+2026-08-05 07:39:07 - app - INFO - [email_importer.py:637] - Dopo filtro data (dal 2026-08-05 07:33:53): 0 messaggi da processare
+2026-08-05 07:39:07 - app - INFO - [email_importer.py:691] - === IMPORTAZIONE COMPLETATA: 0 messaggi processati, 0 ticket creati ===
+2026-08-05 07:39:07 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:43:53 CEST)" executed successfully
+2026-08-05 07:43:53 - apscheduler.executors.default - INFO - [base.py:123] - Running job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:48:53 CEST)" (scheduled at 2026-08-05 07:43:53.198504+02:00)
+2026-08-05 07:43:53 - app - INFO - [email_importer.py:535] - === AVVIO IMPORTAZIONE EMAIL ===
+2026-08-05 07:43:53 - app.services.scheduler - ERROR - [scheduler.py:96] - Errore durante l'import automatico email: [Errno 11001] getaddrinfo failed
+2026-08-05 07:43:53 - apscheduler.executors.default - INFO - [base.py:144] - Job "Import Email Automatico (trigger: interval[0:05:00], next run at: 2026-08-05 07:48:53 CEST)" executed successfully

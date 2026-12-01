@@ -1,0 +1,153 @@
+==============================================================================
+CONSUNTIVO LAVORI – MIGRAZIONE BILANCE BORELLO → UNES/U2
+==============================================================================
+
+Committente:            Borello / Supermercati Borello
+Esecutore:              MAREL S.R.L. – Reparto tecnico-informatico
+Periodo di riferimento: 11/05/2026 – 08/06/2026
+Documento:              Consuntivo descrittivo per preventivo / fatturazione
+Data documento:         22/06/2026
+
+------------------------------------------------------------------------------
+1. OGGETTO DEL SERVIZIO
+------------------------------------------------------------------------------
+
+Il presente documento riepiloga esclusivamente le attività professionali svolte per la migrazione del parco bilance Borello verso l'ecosistema Unes/U2: analisi e preparazione dati, sviluppo strumenti software per migrazione massiva, esecuzione del go-live su ~290 bilance in ~50 punti vendita, stabilizzazione post-migrazione e migrazioni serali incrementali (database, LineData, variazioni).
+
+Esclusi dal consuntivo (commesse autonome o fuori perimetro):
+  • Installazione e configurazione nuovo punto vendita Venaria 3 (10–12/06)
+  • Sviluppo e rollout layout ortofrutta self-service
+  • Relazione tecnica ecosistema casse-bilance per SIPOS
+
+------------------------------------------------------------------------------
+2. DESCRIZIONE DELLE ATTIVITÀ SVOLTE
+------------------------------------------------------------------------------
+
+2.1 Analisi, pianificazione e preparazione anagrafica
+    Periodo: 11 – 15 maggio 2026
+    Tempo registrato: 14h 32m
+
+    Avvio del progetto di migrazione del parco bilance Borello verso Unes/U2. Organizzazione del passaggio programmato per domenica 31 maggio con i direttori tecnici Borello e U2. Elaborazione anagrafica articoli (oltre 5.000 referenze) da Excel, script di conversione PLU, tracciato QR code, test importazione e configurazione database bilancia (alberatura sezioni, utenti, formati etichetta) con il referente IT Salvatore Pergola. Adeguamenti per presentazione Unes.
+
+2.2 Sviluppo piattaforma software di migrazione massiva
+    Periodo: 18 – 29 maggio 2026
+    Tempo registrato: 51h 44m
+
+    Realizzazione web application per migrazione massiva su bilance Dibal (~290 unità, 50 punti vendita): script batch scansione bilance e alberatura, interfaccia import selettivo (DB MySQL, LineData, formati etichetta, logo), monitoraggio ping, log realtime, stop emergenza. Progressione 20%→100%, deploy su server Borello (Python embedded), test QR/barcode in cassa, gestione BZVARP/BZVATE, checklist go-live. Progetto pronto il 29/05.
+
+2.3 Migrazione massiva Borello → Unes (go-live)
+    Periodo: 31 maggio 2026 (domenica)
+    Tempo registrato: 15h
+
+    Esecuzione migrazione massiva: ricostruzione DB per nuova anagrafica Unes (~3 ore), migrazione pilota Castiglione, migrazione totale 18:00–21:00 su 290 bilance / 50 negozi, controlli post-migrazione fino alle 22:00.
+
+2.4 Post-migrazione, stabilizzazione e migrazioni serali
+    Periodo: 1 – 8 giugno 2026
+    Tempo registrato: 43h 17m
+
+    Assistenza post go-live (~51 chiamate 1/06), remigrazione serale gastronomia/macelleria per bug chiusura serale. Migrazione serale 5/06 (21:00–23:00): aggiornamento DB e LineData su tutte le bilanche per integrazione codici Unes/Borello. Miglioramenti applicativo migrazione (selezione PV per reparto/IP). Stabilizzazione 6/06: firmware post-migrazione, verifica RGI. Migrazione massiva LineData su tutti i PV (8/06).
+
+------------------------------------------------------------------------------
+3. CRONOPROGRAMMA GIORNALIERO (SINTESI)
+------------------------------------------------------------------------------
+
+11/05/2026 (Lunedì) – 3h 1m
+  • [3h 1m] Mihai: nella settimana corrente si sta organizzando un appuntamento per venerdi , con i direttori tecnici dei supermercati borello e u2 per il passaggio in data Domenica 31 maggio. que...
+
+12/05/2026 (Martedì) – 8h 30m
+  • [8h 30m] Mihai: creazione script per decodificater i prodotti da excel a csv , questo progamma è necessario per convertire in formato xlxs a csv e con campi adeguati per il trasferimento nella ...
+
+13/05/2026 (Mercoledì) – 2h 1m
+  • [2h 1m] Mihai: nel pomeriggio dedicato a test di importazione e creazione layout , script per parsare campi . NELLA GIORNATA DEL 13/05/2026 QUESTA ATTIVATA SI é COMPLETATA FACENDO DEI TEST DI ...
+
+14/05/2026 (Giovedì) – 1h
+  • [1h] Mihai: oggi salvatore ha richiesto ultime due modifica per la presentazione di domani con unes le richieste erano accenti non corretti nei prodotti e modifica formato etichetta
+
+18/05/2026 (Lunedì) – 17h 30m
+  • [9h] Mihai: nella giornata del 18/05/2026 la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e ...
+  • [8h 30m] Mihai: nella giornata di oggi la maggior parte del tempo è stato dedicato alla creazione di file script e di webapp per importazioni di massa di database e file come linedata e formati...
+
+21/05/2026 (Giovedì) – 1h 55m
+  • [1h 55m] Beheluli: Mattinata dedicata per continuare il progetto di passaggio di Borello
+
+25/05/2026 (Lunedì) – 4h 30m
+  • [1h 30m] Beheluli: Configurato 2 bilance in ufficio per fare i test di funzionamento tra master e slave secondo il nuovo database. Il cambio prevede una configurazione diversa in quanto coesistono...
+  • [3h] Beheluli: Pomeriggio dedicato al progetto di migrazione di borello. Test con le bilance, nuove funzionalità aggiunte sul programma di migrazione. Lavoro in team con il collega Mihai
+
+26/05/2026 (Martedì) – 12h 39m
+  • [8h 25m] Mihai: Apro un nuovo ticket per quanto riguarda il progetto della migrazione da borello a unes le attività oggi sono andate a gonfie vele con un nuovo miglioramento del layout e perfor...
+  • [4h] Beheluli: Continuazione del progetto di migrazione di Borello a U2. Lavoro in team con collega Mihai
+  • [14m] Mihai: organizzato appuntamento per domani : test del programma di migrazione con Salvatore
+
+28/05/2026 (Giovedì) – 30m
+  • [30m] Beheluli: Progettato e fatto programmazione con checklist dei negozi che andranno aggiornati questa domenica
+
+29/05/2026 (Venerdì) – 14h 40m
+  • [8h 40m] Mihai: nella mattinata del 27=5/2026 abbiamo fatto diverse chiamate con Slavatore di borello , le richieste sono state multiple test qr code test barcode in cassa nuovo file di variazi...
+  • [6h] Beheluli: Eseguito ultimi controlli e verifiche per la migrazione di Borello a Unes. In data odierna Borello ci comunica nuove direttive sulle configurazioni della bilancia, abbiamo quind...
+
+31/05/2026 (Domenica) – 15h
+  • [8h 30m] Mihai: report del 31/05/2026 obbiettivo migrazione Borello -->Unes ho incominciato il turno alle 13.30 per una mail arrivata da Salvatore per una nuova anagrafica articoli da sostituir...
+  • [6h 30m] Beheluli: Attività di migrazione di Borello di domenica 31 Maggio. Nella giornata del 31 abbiamo eseguito la migrazione di Borello a Unes. Sono stati caricati su 290 bilance in 50 negozi ...
+
+01/06/2026 (Lunedì) – 16h
+  • [16h] Mihai: nella giornata del 1/06 ho ricevuto circa 51 chiamate dai vari Pv di assistenza dovute dal nuovo aggiornamento possiamo raggrupparle in questi 2 segmenti: Chiarimento per scherm...
+
+02/06/2026 (Martedì) – 1h 20m
+  • [1h 20m] Mihai: Nella giornata del 2/06/2026 , ho chiamato piu negozi per verificare che la migrazione del 1/06 fosse avvenuta con successo. il controllo è durato dalle 7:00 fino le 8.20 circa ...
+
+05/06/2026 (Venerdì) – 15h 57m
+  • [8h 37m] Mihai: Salvatore di borello ha chiesto un nuovo invio massivo di variazioni a tute le bilance , ma il nuovo file presentava delle anomalie , si è trovato ad usare i vecchi bzvarp e bzv...
+  • [20m] Beheluli: Chiamata del punto vendita per 2 problemi in Ortofrutta. La bilancia non non riusciva a stampare le etichette e l'anagrafica non conteneva nessun dato sulla tara fissa dei prodo...
+  • [2h] Beheluli: Effettuato aggiornamento sull'applicativo di migrazione di Borello. Implementato una funzione di selezione rapida dei punti vendita da migrare in base al loro indirizzo ip, in b...
+  • [3h] Beheluli: In seguito a una richeista di Borello è stato svolto un ulteriore lavoro sul database delle bilance. Il cliente ci ha fornito (per l'ennesima volta) un nuovo tracciato di file d...
+  • [2h] Beheluli: Aggiornamento Borello: In data 05/06/2026 ho aggiornato, migrando un nuovo database e linedata (file che gestisce le variazioni degli articoli), su tutte le bilance di Borello. ...
+
+06/06/2026 (Sabato) – 6h
+  • [6h] Mihai: Mattina sabato 6/06/2026: Avvio Test La giornata è iniziata alle 07:00 con i test nei punti vendita di Moncalieri e La Morra. Entrambi i negozi non presentavano problematiche al...
+
+08/06/2026 (Lunedì) – 4h
+  • [4h] Beheluli: Avviata migrazione di massa su tutti i punti vendita per il trasferimento di un file di configurazione della bilanciae il riavvio del servizio che lo gestisce. Il file è il line...
+
+09/06/2026 (Martedì) – 15m
+  • [15m] Mihai: Richiesta di assistenza per quanto riguarda le nuove variazioni, dopo un attento controllo dei parametri , la bilancia funzionava correttamente ma il file aveva dei capi con val...
+
+------------------------------------------------------------------------------
+4. RIEPILOGO ORE LAVORATE
+------------------------------------------------------------------------------
+
+Per macro-fase:
+
+  Fase 1 – Analisi, pianificazione e preparazione anagrafica: 14h 32m
+  Fase 2 – Sviluppo piattaforma software di migrazione massiva: 51h 44m
+  Fase 3 – Migrazione massiva Borello → Unes (go-live): 15h
+  Fase 4 – Post-migrazione, stabilizzazione e migrazioni serali: 43h 17m
+
+  TOTALE ORE REGISTRATE (ticket consuntivati): 124h 48m
+
+Per tecnico (somma ore ticket; possibile sovrapposizione in lavoro di team):
+  • Daniel Mihai:  90h 3m
+  • Enea Beheluli: 34h 45m
+
+Giorni lavorativi con attività documentate: 17
+Ticket a consuntivo: 27
+
+------------------------------------------------------------------------------
+5. DELIVERABLE E RISULTATI
+------------------------------------------------------------------------------
+
+  • Web application migrazione massiva bilance (deploy server Borello)
+  • Script batch scansione parco bilance e parser anagrafica/PLU
+  • Migrazione completata: 290 bilance / 50 punti vendita (31/05/2026)
+  • Migrazioni serali post go-live (DB, LineData, variazioni BZVARP/BZVATE)
+  • Stabilizzazione e assistenza post-migrazione Unes
+
+------------------------------------------------------------------------------
+6. NOTE PER LA FATTURAZIONE
+------------------------------------------------------------------------------
+
+Le ore indicate derivano dai report giornalieri delle attività (ticket) registrati dai tecnici Daniel Mihai ed Enea Beheluli nel periodo indicato. Il totale per tecnico può includere periodi di lavoro contemporaneo sullo stesso progetto. Il turno domenicale del 31/05/2026 (migrazione massiva) e le migrazioni serali sono inclusi nel consuntivo. Per il dettaglio ticket per ticket fare riferimento all'allegato tecnico borello_migrazione_tickets.txt.
+
+==============================================================================
+FINE DOCUMENTO
+==============================================================================

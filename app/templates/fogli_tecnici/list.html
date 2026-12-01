@@ -258,69 +258,69 @@
 {% block content %}
 <div class="container-fluid">
 
-    <!-- Filtri Modern -->
-    <div class="filter-section-modern">
-        <div class="filter-header">
-            <h5>
-                <i class="bi bi-funnel"></i>
-                Filtri e Ricerca
-            </h5>
-            <div class="filter-action-buttons">
-                <a href="{{ url_for('fogli_tecnici.step1') }}" class="btn btn-success">
+    <!-- Tabella Fogli Tecnici con filtri integrati -->
+    {% if fogli.items %}
+    <div class="card">
+        <!-- Toolbar con azioni -->
+        <div class="filters-toolbar">
+            <div>
+                <h5 class="mb-0" style="font-size: 1.125rem; font-weight: 600; color: #1e293b;">
+                    Lista Fogli Tecnici
+                    <span class="badge bg-secondary ms-2">{{ fogli.total }}</span>
+                </h5>
+            </div>
+            <div class="filters-toolbar-actions">
+                <a href="{{ url_for('fogli_tecnici.step1') }}" class="btn btn-success btn-sm">
                     <i class="bi bi-plus-circle"></i>
-                    Nuovo Foglio
+                    <span class="d-none d-sm-inline ms-1">Nuovo Foglio</span>
                 </a>
             </div>
         </div>
         
-        <form method="GET" action="{{ url_for('fogli_tecnici.list_fogli') }}" id="filter-form-ft">
-            <div class="filter-search-row">
-                <div class="filter-search-input">
-                    {{ form.search(class="form-control", placeholder="Cerca per numero, titolo, cliente...", id="search-input-ft") }}
-                </div>
-                <button type="button" class="btn-toggle-filters" id="toggleFiltersFT">
-                    <i class="bi bi-sliders"></i>
-                    <span>Filtri</span>
-                    <span class="filters-count-badge" id="filtersCountFT" style="display: none;">0</span>
-                </button>
-            </div>
-            
-            <div class="filter-advanced-section" id="advancedFiltersFT">
-                <div class="filter-advanced-grid">
-                    <div class="filter-field">
-                        {{ form.stato.label(class="form-label") }}
-                        {{ form.stato(class="form-select filter-select-ft") }}
+        <!-- Barra ricerca e filtri -->
+        <div class="filters-search-bar">
+            <form method="GET" action="{{ url_for('fogli_tecnici.list_fogli') }}" id="filter-form-ft">
+                <div class="filters-search-wrapper">
+                    <div class="filters-search-input">
+                        {{ form.search(class="form-control", placeholder="Cerca fogli tecnici...", id="search-input-ft") }}
                     </div>
-                    
-                    <div class="filter-field">
-                        {{ form.categoria.label(class="form-label") }}
-                        {{ form.categoria(class="form-select filter-select-ft") }}
-                    </div>
-                    
-                    <div class="filter-field">
-                        {{ form.cliente.label(class="form-label") }}
-                        {{ form.cliente(class="form-select filter-select-ft") }}
-                    </div>
-                    
-                    <div class="filter-field">
-                        {{ form.tecnico.label(class="form-label") }}
-                        {{ form.tecnico(class="form-select filter-select-ft") }}
-                    </div>
-                </div>
-                
-                <div class="filter-actions">
-                    <button type="button" class="btn-reset-filters" id="reset-filters-ft">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                        Reset Filtri
+                    <button type="button" class="btn-toggle-filters" id="toggleFiltersFT">
+                        <i class="bi bi-sliders"></i>
+                        <span>Filtri</span>
+                        <span class="filters-count-badge" id="filtersCountFT" style="display: none;">0</span>
                     </button>
                 </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- Tabella Fogli Tecnici -->
-    {% if fogli.items %}
-    <div class="table-container">
+                
+                <!-- Filtri avanzati -->
+                <div class="filters-advanced" id="advancedFiltersFT">
+                    <div class="filters-grid">
+                        <div class="filter-item">
+                            {{ form.stato.label(class="form-label") }}
+                            {{ form.stato(class="form-select filter-select-ft") }}
+                        </div>
+                        <div class="filter-item">
+                            {{ form.categoria.label(class="form-label") }}
+                            {{ form.categoria(class="form-select filter-select-ft") }}
+                        </div>
+                        <div class="filter-item">
+                            {{ form.cliente.label(class="form-label") }}
+                            {{ form.cliente(class="form-select filter-select-ft") }}
+                        </div>
+                        <div class="filter-item">
+                            {{ form.tecnico.label(class="form-label") }}
+                            {{ form.tecnico(class="form-select filter-select-ft") }}
+                        </div>
+                    </div>
+                    <div class="filters-actions">
+                        <button type="button" class="btn-reset-filters" id="reset-filters-ft">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>

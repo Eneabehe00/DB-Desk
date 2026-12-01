@@ -10,13 +10,42 @@ from app.models.ticket_attachment import TicketAttachment
 from app.models.ticket_subtask import TicketSubtask
 from app.forms.ticket import TicketForm, TicketFilterForm
 from app.utils.permissions import filter_by_department_access, PermissionManager, require_permission
+from app.utils.client_search import search_clienti, cliente_search_payload
+from app.utils.image_attachment import compress_image_to_webp, is_image_filename, webp_display_name
 from werkzeug.utils import secure_filename
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, time
 import os
 import uuid
 import calendar
 
 tickets_bp = Blueprint('tickets', __name__)
+
+CLIENT_OPEN_TICKET_STATI = ('Aperto', 'In Lavorazione', 'In Attesa Cliente')
+
+
+def _get_client_open_tickets(cliente_id, limit=8):
+    """Ticket ancora aperti per il cliente, visibili all'utente."""
+    if not cliente_id:
+        return 0, []
+
+    query = filter_by_department_access(
+        Ticket.query.filter(
+            Ticket.cliente_id == cliente_id,
+            Ticket.stato.in_(CLIENT_OPEN_TICKET_STATI)
+        ),
+        Ticket
+    ).order_by(Ticket.created_at.desc())
+
+    total = query.count()
+    tickets = query.limit(limit).all()
+    payload = [{
+        'id': ticket.id,
+        'numero_ticket': ticket.numero_ticket,
+        'titolo': ticket.titolo,
+        'stato': ticket.stato,
+        'url': url_for('tickets.view_ticket', id=ticket.id)
+    } for ticket in tickets]
+    return total, payload
 
 
 @tickets_bp.route('/')
@@ -138,8 +167,13 @@ def list_tickets():
     query_string_no_page = urlencode(pagination_params) if pagination_params else ''
     
     today = datetime.now().date()
+    report_date_mode = request.args.get('date_mode', 'range')
     default_date_from = request.args.get('date_from') or today.replace(day=1).strftime('%Y-%m-%d')
     default_date_to = request.args.get('date_to') or today.strftime('%Y-%m-%d')
+    default_date_single = request.args.get('date_single') or today.strftime('%Y-%m-%d')
+    report_selected_dates = [
+        d.strip() for d in (request.args.get('dates') or '').split(',') if d.strip()
+    ]
     date_filter_type = request.args.get('date_filter_type', 'closed_at')
 
     return render_template('tickets/list.html',
@@ -149,8 +183,11 @@ def list_tickets():
                          current_sort_by=sort_by,
                          current_sort_order=sort_order,
                          query_string_no_page=query_string_no_page,
+                         report_date_mode=report_date_mode,
                          report_default_date_from=default_date_from,
                          report_default_date_to=default_date_to,
+                         report_default_date_single=default_date_single,
+                         report_selected_dates=report_selected_dates,
                          report_date_filter_type=date_filter_type)
 
 
@@ -206,23 +243,22 @@ def search_clients():
     if len(query) < 2:
         return jsonify([])
 
-    # Ricerca nei campi ragione_sociale, codice_fiscale e email
-    clienti = Cliente.query.filter(
-        and_(
-            Cliente.is_active == True,
-            or_(
-                Cliente.ragione_sociale.ilike(f'%{query}%'),
-                Cliente.codice_fiscale.ilike(f'%{query}%'),
-                Cliente.email.ilike(f'%{query}%')
-            )
-        )
-    ).limit(10).all()
+    clienti = search_clienti(query, active_only=True, limit=25)
+    return jsonify([cliente_search_payload(cliente) for cliente in clienti])
 
-    return jsonify([{
-        'id': cliente.id,
-        'text': cliente.ragione_sociale,
-        'subtitle': f'{cliente.codice_fiscale or "N/A"} - {cliente.email}' if cliente.email else (cliente.codice_fiscale or "N/A")
-    } for cliente in clienti])
+
+@tickets_bp.route('/api/client_open_tickets/<int:cliente_id>')
+@login_required
+def get_client_open_tickets(cliente_id):
+    """API: ticket aperti già presenti per il cliente."""
+    Cliente.query.get_or_404(cliente_id)
+    total, tickets = _get_client_open_tickets(cliente_id)
+    return jsonify({
+        'success': True,
+        'has_open': total > 0,
+        'count': total,
+        'tickets': tickets
+    })
 
 
 @tickets_bp.route('/api/client_machines/<int:cliente_id>')
@@ -290,7 +326,6 @@ def new_ticket():
                 form.macchine.choices = macchine_filtrate
                 
                 # Aggiorna anche le scelte del cliente per la validazione
-                from app.models.cliente import Cliente
                 cliente = Cliente.query.get(cliente_id)
                 if cliente:
                     form.cliente.choices = [(0, 'Seleziona cliente...'), (cliente.id, cliente.ragione_sociale)]
@@ -315,7 +350,23 @@ def new_ticket():
             
             form.macchine_sostitutive.choices = macchine_sostitutive_choices
     
+    require_open_confirm = False
+    pending_open_tickets = []
+    open_tickets_count = 0
+
     if form.validate_on_submit():
+        cliente_id = form.cliente.data if form.cliente.data else None
+        if cliente_id and request.form.get('confirm_open_tickets') != '1':
+            open_tickets_count, pending_open_tickets = _get_client_open_tickets(cliente_id)
+            if open_tickets_count:
+                require_open_confirm = True
+                label = 'ticket aperto' if open_tickets_count == 1 else 'ticket aperti'
+                flash(
+                    f'Il cliente ha già {open_tickets_count} {label}. Conferma per creare comunque il ticket.',
+                    'warning'
+                )
+
+    if form.validate_on_submit() and not require_open_confirm:
         # Determina il reparto per il ticket - usa sempre il reparto dell'utente
         # I clienti sono condivisi, ma i ticket appartengono al reparto di chi li crea
         department_id = current_user.department_id
@@ -340,6 +391,7 @@ def new_ticket():
             attivita_non_concluse=form.attivita_non_concluse.data,
             data_ora_intervento_stimato=form.data_ora_intervento_stimato.data
         )
+        ticket.sync_work_timestamps()
 
         # Gestisci le macchine collegate se specificate
         if form.macchine.data:
@@ -441,24 +493,12 @@ def new_ticket():
         
         db.session.commit()
         
-        # Gestione allegato in creazione (opzionale: "file")
-        if 'file' in request.files and request.files['file'] and request.files['file'].filename:
-            file = request.files['file']
-            if _allowed_extension(file.filename, current_app.config['ALLOWED_ATTACHMENT_EXTENSIONS']):
-                original_name = secure_filename(file.filename)
-                unique_name = f"{ticket.id}_{uuid.uuid4().hex}_{original_name}"
-                save_path = os.path.join(current_app.config['ATTACHMENTS_FOLDER'], unique_name)
-                file.save(save_path)
-                attachment = TicketAttachment(
-                    ticket_id=ticket.id,
-                    filename=original_name,
-                    stored_filename=unique_name,
-                    content_type=file.mimetype,
-                    size_bytes=os.path.getsize(save_path),
-                    uploaded_by_id=current_user.id
-                )
-                db.session.add(attachment)
-                db.session.commit()
+        saved_attachments = 0
+        for file in request.files.getlist('file'):
+            if file and file.filename and _save_ticket_attachment(ticket, file, current_user.id):
+                saved_attachments += 1
+        if saved_attachments:
+            db.session.commit()
 
         flash(f'Ticket {ticket.numero_ticket} creato con successo!', 'success')
         return redirect(url_for('tickets.view_ticket', id=ticket.id))
@@ -468,11 +508,26 @@ def new_ticket():
             for field, errors in form.errors.items():
                 for error in errors:
                     flash(f'Errore nel campo {field}: {error}', 'error')
+
+    selected_cliente = None
+    if request.method == 'GET':
+        cliente_id = request.args.get('cliente', type=int)
+        if cliente_id:
+            selected_cliente = Cliente.query.get(cliente_id)
+            if selected_cliente:
+                form.cliente.data = selected_cliente.id
+                form.cliente.choices = [(0, 'Seleziona cliente...'), (selected_cliente.id, selected_cliente.ragione_sociale)]
+    elif form.cliente.data:
+        selected_cliente = Cliente.query.get(form.cliente.data)
     
     return render_template(
         'tickets/form.html',
         form=form,
         title='Nuovo Ticket',
+        selected_cliente=selected_cliente,
+        require_open_confirm=require_open_confirm,
+        pending_open_tickets=pending_open_tickets,
+        open_tickets_count=open_tickets_count,
         allowed_attach_exts=sorted(list(current_app.config['ALLOWED_ATTACHMENT_EXTENSIONS']))
     )
 
@@ -512,12 +567,80 @@ def view_ticket(id):
             'quantita_utilizzata': qta_utilizzata,
             'quantita_rimanente': qta_necessaria - qta_utilizzata
         })
+
+    timeline_events = []
+    timeline_events.append({
+        'when': ticket.created_at,
+        'title': 'Ticket creato',
+        'detail': f'Aperto da {ticket.created_by_user.full_name}' if ticket.created_by_user else 'Aperto',
+        'icon': 'plus-lg',
+        'color': 'primary',
+    })
+    if ticket.ora_inizio_lavoro:
+        timeline_events.append({
+            'when': ticket.ora_inizio_lavoro,
+            'title': 'Inizio lavorazione',
+            'detail': 'Intervento preso in carico',
+            'icon': 'play-fill',
+            'color': 'info',
+        })
+    for subtask in subtasks:
+        timeline_events.append({
+            'when': subtask.created_at,
+            'title': 'Checklist aggiunta',
+            'detail': subtask.title,
+            'icon': 'list-check',
+            'color': 'secondary',
+        })
+        if subtask.completed_at:
+            timeline_events.append({
+                'when': subtask.completed_at,
+                'title': 'Checklist completata',
+                'detail': subtask.title,
+                'icon': 'check2-square',
+                'color': 'success',
+            })
+    for attachment in attachments:
+        timeline_events.append({
+            'when': attachment.uploaded_at,
+            'title': 'Allegato caricato',
+            'detail': attachment.filename,
+            'icon': 'paperclip',
+            'color': 'secondary',
+        })
+    if ticket.ora_fine_lavoro:
+        timeline_events.append({
+            'when': ticket.ora_fine_lavoro,
+            'title': 'Fine lavorazione',
+            'detail': 'Intervento concluso',
+            'icon': 'stopwatch',
+            'color': 'warning',
+        })
+    if ticket.resolved_at:
+        timeline_events.append({
+            'when': ticket.resolved_at,
+            'title': 'Ticket risolto',
+            'detail': 'Segnato come risolto',
+            'icon': 'check-lg',
+            'color': 'success',
+        })
+    if ticket.closed_at:
+        timeline_events.append({
+            'when': ticket.closed_at,
+            'title': 'Ticket chiuso',
+            'detail': 'Archiviato definitivamente',
+            'icon': 'lock-fill',
+            'color': 'dark',
+        })
+    timeline_events = [e for e in timeline_events if e.get('when')]
+    timeline_events.sort(key=lambda e: e['when'])
     
     return render_template('tickets/detail.html', 
                          ticket=ticket, 
                          subtasks=subtasks, 
                          attachments=attachments,
-                         ricambi_associati=ricambi_associati)
+                         ricambi_associati=ricambi_associati,
+                         timeline_events=timeline_events)
 
 
 @tickets_bp.route('/<int:id>/edit', methods=['GET', 'POST'])
@@ -552,7 +675,6 @@ def edit_ticket(id):
                 form.macchine.choices = macchine_filtrate
                 
                 # Aggiorna anche le scelte del cliente per la validazione
-                from app.models.cliente import Cliente
                 cliente = Cliente.query.get(cliente_id)
                 if cliente:
                     form.cliente.choices = [(0, 'Seleziona cliente...'), (cliente.id, cliente.ragione_sociale)]
@@ -579,8 +701,8 @@ def edit_ticket(id):
     
     # Pre-popola i campi del form
     if request.method == 'GET':
-        form.cliente.data = ticket.cliente
-        form.assigned_to.data = ticket.assigned_to
+        form.cliente.data = ticket.cliente_id
+        form.assigned_to.data = ticket.assigned_to_id
         form.tags.data = ', '.join(ticket.tag_list)
         form.tipo_operazione_macchine.data = ticket.tipo_operazione or ''
 
@@ -615,6 +737,7 @@ def edit_ticket(id):
         form.ricambi_quantities = {r[0]: r[1] for r in ricambi_query}
     
     if form.validate_on_submit():
+        old_status = ticket.stato
         ticket.titolo = form.titolo.data
         ticket.descrizione = form.descrizione.data
         ticket.cliente_id = form.cliente.data if form.cliente.data else None
@@ -741,24 +864,41 @@ def edit_ticket(id):
                             flash(f'Attenzione: errore nell\'assegnazione della macchina sostitutiva {macchina_sostitutiva.codice}: {str(e)}', 'warning')
 
         # Aggiorna timestamp risoluzione/chiusura
-        if form.stato.data == 'Risolto' and ticket.stato != 'Risolto':
+        if form.stato.data == 'Risolto' and old_status != 'Risolto':
             ticket.risolvi_ticket()
-        elif form.stato.data == 'Chiuso' and ticket.stato != 'Chiuso':
+        elif form.stato.data == 'Chiuso' and old_status != 'Chiuso':
             ticket.chiudi_ticket()
             # Ripristina stati macchine quando il ticket viene chiuso
             _ripristina_stati_macchine_ticket(ticket)
-        elif form.stato.data in ['Aperto', 'In Lavorazione'] and ticket.stato in ['Risolto', 'Chiuso']:
+        elif form.stato.data in ['Aperto', 'In Lavorazione'] and old_status in ['Risolto', 'Chiuso']:
             ticket.riapri_ticket()
+            ticket.stato = form.stato.data
+        ticket.sync_work_timestamps()
         
         db.session.commit()
+
+        saved_attachments = 0
+        for file in request.files.getlist('file'):
+            if file and file.filename and _save_ticket_attachment(ticket, file, current_user.id):
+                saved_attachments += 1
+        if saved_attachments:
+            db.session.commit()
+
         flash(f'Ticket {ticket.numero_ticket} aggiornato con successo!', 'success')
         return redirect(url_for('tickets.view_ticket', id=ticket.id))
     
+    selected_cliente = ticket.cliente
+    if form.cliente.data:
+        selected = Cliente.query.get(form.cliente.data)
+        if selected:
+            selected_cliente = selected
+
     return render_template(
         'tickets/form.html',
         form=form,
         ticket=ticket,
         title='Modifica Ticket',
+        selected_cliente=selected_cliente,
         allowed_attach_exts=sorted(list(current_app.config['ALLOWED_ATTACHMENT_EXTENSIONS']))
     )
 
@@ -854,6 +994,18 @@ def change_status(id):
         if new_status not in ['Aperto', 'In Lavorazione', 'In Attesa Cliente', 'Risolto', 'Chiuso']:
             return jsonify({'success': False, 'message': f'Stato non valido: {new_status}'}), 400
 
+        risoluzione = request.json.get('risoluzione')
+        if risoluzione is not None:
+            ticket.note_interne = (risoluzione or '').strip() or None
+
+        if new_status == 'Risolto' and not (ticket.note_interne or '').strip():
+            return jsonify({
+                'success': False,
+                'requires_resolution': True,
+                'message': 'Inserisci la risoluzione della problematica prima di risolvere il ticket.',
+                'current_resolution': ticket.note_interne or ''
+            }), 400
+
         old_status = ticket.stato
         ticket.stato = new_status
 
@@ -866,6 +1018,8 @@ def change_status(id):
             _ripristina_stati_macchine_ticket(ticket)
         elif new_status in ['Aperto', 'In Lavorazione'] and old_status in ['Risolto', 'Chiuso']:
             ticket.riapri_ticket()
+            ticket.stato = new_status
+        ticket.sync_work_timestamps()
 
         db.session.commit()
 
@@ -937,53 +1091,95 @@ def _allowed_extension(filename, allowed_set):
     return ext in {e.strip().lower() for e in allowed_set}
 
 
+def _save_ticket_attachment(ticket, file, uploaded_by_id):
+    """Salva un allegato; le immagini vengono compresse in WebP."""
+    original_name = secure_filename(file.filename)
+    if not original_name:
+        return None
+    if not _allowed_extension(original_name, current_app.config['ALLOWED_ATTACHMENT_EXTENSIONS']):
+        return None
+
+    folder = current_app.config['ATTACHMENTS_FOLDER']
+    os.makedirs(folder, exist_ok=True)
+
+    if is_image_filename(original_name):
+        display_name = webp_display_name(original_name)
+        unique_name = f"{ticket.id}_{uuid.uuid4().hex}_{display_name}"
+        save_path = os.path.join(folder, unique_name)
+        try:
+            file.stream.seek(0)
+            compress_image_to_webp(file.stream, save_path)
+            content_type = 'image/webp'
+        except Exception:
+            current_app.logger.exception('Conversione WebP fallita, salvo originale')
+            unique_name = f"{ticket.id}_{uuid.uuid4().hex}_{original_name}"
+            save_path = os.path.join(folder, unique_name)
+            file.stream.seek(0)
+            file.save(save_path)
+            display_name = original_name
+            content_type = file.mimetype
+    else:
+        display_name = original_name
+        unique_name = f"{ticket.id}_{uuid.uuid4().hex}_{original_name}"
+        save_path = os.path.join(folder, unique_name)
+        file.save(save_path)
+        content_type = file.mimetype
+
+    attachment = TicketAttachment(
+        ticket_id=ticket.id,
+        filename=display_name,
+        stored_filename=unique_name,
+        content_type=content_type,
+        size_bytes=os.path.getsize(save_path),
+        uploaded_by_id=uploaded_by_id
+    )
+    db.session.add(attachment)
+    return attachment
+
+
 @tickets_bp.route('/<int:id>/attachments/upload', methods=['POST'])
 @login_required
 def upload_attachment(id):
     ticket = Ticket.query.get_or_404(id)
-    if 'file' not in request.files:
+    files = [f for f in request.files.getlist('file') if f and f.filename]
+    if not files:
         flash('Nessun file selezionato.', 'error')
         return redirect(url_for('tickets.view_ticket', id=id))
 
-    file = request.files['file']
-    if file.filename == '':
-        flash('Nessun file selezionato.', 'error')
-        return redirect(url_for('tickets.view_ticket', id=id))
+    saved = 0
+    rejected = 0
+    for file in files:
+        if _save_ticket_attachment(ticket, file, current_user.id):
+            saved += 1
+        else:
+            rejected += 1
 
-    if not _allowed_extension(file.filename, current_app.config['ALLOWED_ATTACHMENT_EXTENSIONS']):
+    if saved:
+        db.session.commit()
+        if saved == 1:
+            flash('File caricato. Le immagini sono state compresse in WebP.', 'success')
+        else:
+            flash(f'{saved} file caricati. Le immagini sono state compresse in WebP.', 'success')
+    if rejected and not saved:
         flash('Estensione file non permessa.', 'error')
-        return redirect(url_for('tickets.view_ticket', id=id))
-
-    original_name = secure_filename(file.filename)
-    unique_name = f"{ticket.id}_{uuid.uuid4().hex}_{original_name}"
-    save_path = os.path.join(current_app.config['ATTACHMENTS_FOLDER'], unique_name)
-    file.save(save_path)
-
-    attachment = TicketAttachment(
-        ticket_id=ticket.id,
-        filename=original_name,
-        stored_filename=unique_name,
-        content_type=file.mimetype,
-        size_bytes=os.path.getsize(save_path),
-        uploaded_by_id=current_user.id
-    )
-    db.session.add(attachment)
-    db.session.commit()
-
-    flash('Allegato caricato con successo.', 'success')
+    elif rejected:
+        flash(f'{rejected} file non caricati: estensione non permessa.', 'warning')
     return redirect(url_for('tickets.view_ticket', id=id))
 
 
 @tickets_bp.route('/attachments/<path:stored_filename>')
 @login_required
 def download_attachment(stored_filename):
-    # autorizzazione: consenti download solo se l'utente ha accesso al ticket
     attachment = TicketAttachment.query.filter_by(stored_filename=stored_filename).first_or_404()
     ticket = Ticket.query.get(attachment.ticket_id)
     if not ticket:
         abort(404)
-    # opzionale: ulteriori controlli su permessi
-    return send_from_directory(current_app.config['ATTACHMENTS_FOLDER'], stored_filename, as_attachment=True, download_name=attachment.filename)
+    return send_from_directory(
+        current_app.config['ATTACHMENTS_FOLDER'],
+        stored_filename,
+        as_attachment=not attachment.is_image,
+        download_name=attachment.filename
+    )
 
 
 @tickets_bp.route('/<int:id>/attachments/<int:attachment_id>/delete', methods=['POST'])
@@ -1125,27 +1321,113 @@ def export_tickets():
     return response
 
 
-def _apply_ticket_report_date_filter(base_query, date_filter_type, date_start, date_end):
+def _datetime_on_dates(column, dates):
+    """Condizione SQLAlchemy: colonna datetime in uno dei giorni indicati."""
+    return or_(*[
+        column.between(datetime.combine(day, time.min), datetime.combine(day, time.max))
+        for day in dates
+    ])
+
+
+def _ticket_report_date_match(column, date_start, date_end, specific_dates=None, require_not_null=False):
+    """Espressione filtro per una colonna datetime del ticket."""
+    if specific_dates:
+        expr = _datetime_on_dates(column, specific_dates)
+    else:
+        expr = column.between(date_start, date_end)
+    if require_not_null:
+        return and_(column.isnot(None), expr)
+    return expr
+
+
+def _apply_ticket_report_date_filter(
+    base_query, date_filter_type, date_start=None, date_end=None, specific_dates=None
+):
     """Applica il filtro data richiesto per report ticket."""
+    match = lambda column, require_not_null=False: _ticket_report_date_match(
+        column, date_start, date_end, specific_dates=specific_dates, require_not_null=require_not_null
+    )
+
+    if date_filter_type == 'ora_inizio_lavoro':
+        return base_query.filter(match(Ticket.ora_inizio_lavoro, require_not_null=True))
     if date_filter_type == 'created_at':
-        return base_query.filter(Ticket.created_at.between(date_start, date_end))
+        return base_query.filter(match(Ticket.created_at))
     if date_filter_type == 'updated_at':
-        return base_query.filter(Ticket.updated_at.isnot(None), Ticket.updated_at.between(date_start, date_end))
+        return base_query.filter(match(Ticket.updated_at, require_not_null=True))
     if date_filter_type == 'closed_at':
-        return base_query.filter(Ticket.closed_at.isnot(None), Ticket.closed_at.between(date_start, date_end))
+        return base_query.filter(match(Ticket.closed_at, require_not_null=True))
     if date_filter_type == 'due_date':
-        return base_query.filter(Ticket.due_date.isnot(None), Ticket.due_date.between(date_start, date_end))
+        return base_query.filter(match(Ticket.due_date, require_not_null=True))
     if date_filter_type == 'resolved_at':
-        return base_query.filter(Ticket.resolved_at.isnot(None), Ticket.resolved_at.between(date_start, date_end))
+        return base_query.filter(match(Ticket.resolved_at, require_not_null=True))
     if date_filter_type == 'all':
         return base_query.filter(or_(
-            Ticket.created_at.between(date_start, date_end),
-            and_(Ticket.updated_at.isnot(None), Ticket.updated_at.between(date_start, date_end)),
-            and_(Ticket.closed_at.isnot(None), Ticket.closed_at.between(date_start, date_end)),
-            and_(Ticket.due_date.isnot(None), Ticket.due_date.between(date_start, date_end)),
-            and_(Ticket.resolved_at.isnot(None), Ticket.resolved_at.between(date_start, date_end))
+            match(Ticket.created_at),
+            match(Ticket.updated_at, require_not_null=True),
+            match(Ticket.closed_at, require_not_null=True),
+            match(Ticket.due_date, require_not_null=True),
+            match(Ticket.resolved_at, require_not_null=True),
+            match(Ticket.ora_inizio_lavoro, require_not_null=True),
         ))
-    return base_query.filter(Ticket.closed_at.isnot(None), Ticket.closed_at.between(date_start, date_end))
+    return base_query.filter(match(Ticket.closed_at, require_not_null=True))
+
+
+def _parse_ticket_report_dates():
+    """Legge e valida le date selezionate per l'export report PDF."""
+    date_mode = (request.args.get('date_mode') or 'range').strip()
+    specific_dates = None
+    date_start = None
+    date_end = None
+
+    if date_mode == 'single':
+        single_raw = (request.args.get('date_single') or '').strip()
+        if not single_raw:
+            return None, 'Inserisci la data per esportare il report PDF.'
+        try:
+            selected_day = datetime.strptime(single_raw, '%Y-%m-%d').date()
+        except ValueError:
+            return None, 'Formato data non valido. Usa il formato corretto dal selettore.'
+        specific_dates = [selected_day]
+        date_from = date_to = selected_day
+    elif date_mode == 'multiple':
+        dates_raw = (request.args.get('dates') or '').strip()
+        if not dates_raw:
+            return None, 'Aggiungi almeno una data specifica per esportare il report PDF.'
+        try:
+            specific_dates = sorted({
+                datetime.strptime(part.strip(), '%Y-%m-%d').date()
+                for part in dates_raw.split(',')
+                if part.strip()
+            })
+        except ValueError:
+            return None, 'Formato date non valido. Usa il formato corretto dal selettore.'
+        if not specific_dates:
+            return None, 'Aggiungi almeno una data specifica per esportare il report PDF.'
+        date_from = specific_dates[0]
+        date_to = specific_dates[-1]
+    else:
+        start_raw = (request.args.get('date_from') or '').strip()
+        end_raw = (request.args.get('date_to') or '').strip()
+        if not start_raw or not end_raw:
+            return None, 'Inserisci data inizio e data fine per esportare il report PDF.'
+        try:
+            date_from = datetime.strptime(start_raw, '%Y-%m-%d').date()
+            date_to = datetime.strptime(end_raw, '%Y-%m-%d').date()
+        except ValueError:
+            return None, 'Formato date non valido. Usa il formato corretto dal selettore.'
+        if date_from > date_to:
+            return None, 'Intervallo date non valido: "Data da" deve essere minore o uguale a "Data a".'
+        date_start = datetime.combine(date_from, time.min)
+        date_end = datetime.combine(date_to, time.max)
+
+    return {
+        'date_mode': date_mode,
+        'date_from': date_from,
+        'date_to': date_to,
+        'date_start': date_start,
+        'date_end': date_end,
+        'specific_dates': specific_dates,
+    }, None
 
 
 @tickets_bp.route('/export-report-pdf')
@@ -1155,32 +1437,25 @@ def export_report_pdf():
     from app.services.ticket_report_pdf import (
         build_ticket_daily_report_pdf,
         build_ticket_report_file_name,
-        get_filter_range
     )
 
-    start_raw = (request.args.get('date_from') or '').strip()
-    end_raw = (request.args.get('date_to') or '').strip()
     date_filter_type = (request.args.get('date_filter_type') or 'closed_at').strip()
-
-    if not start_raw or not end_raw:
-        flash('Inserisci data inizio e data fine per esportare il report PDF.', 'warning')
-        return redirect(url_for('tickets.list_tickets'))
-
-    try:
-        date_start, date_end, date_from, date_to = get_filter_range(start_raw, end_raw)
-    except ValueError:
-        flash('Formato date non valido. Usa il formato corretto gg/mm/aaaa dal selettore.', 'error')
-        return redirect(url_for('tickets.list_tickets'))
-
-    if date_from > date_to:
-        flash('Intervallo date non valido: "Data da" deve essere minore o uguale a "Data a".', 'error')
+    report_dates, error_message = _parse_ticket_report_dates()
+    if error_message:
+        flash(error_message, 'warning' if 'Inserisci' in error_message or 'Aggiungi' in error_message else 'error')
         return redirect(url_for('tickets.list_tickets'))
 
     base_query = filter_by_department_access(Ticket.query, Ticket).filter(
         Ticket.assigned_to_id == current_user.id,
         Ticket.escluso_da_report_giornaliero.is_(False),
     )
-    filtered_query = _apply_ticket_report_date_filter(base_query, date_filter_type, date_start, date_end)
+    filtered_query = _apply_ticket_report_date_filter(
+        base_query,
+        date_filter_type,
+        date_start=report_dates['date_start'],
+        date_end=report_dates['date_end'],
+        specific_dates=report_dates['specific_dates'],
+    )
     # Ordine cronologico: prima l'orario lavoro se compilato, altrimenti chiusura/risoluzione/scadenza/creazione
     sort_time = func.coalesce(
         Ticket.ora_inizio_lavoro,
@@ -1192,14 +1467,21 @@ def export_report_pdf():
     tickets = filtered_query.order_by(sort_time.asc(), Ticket.id.asc()).all()
 
     if not tickets:
-        flash('Nessun ticket trovato nel range selezionato.', 'warning')
+        flash('Nessun ticket trovato per le date selezionate.', 'warning')
         return redirect(url_for('tickets.list_tickets'))
 
     docs_root = current_app.config['DOCS_FOLDER']
     save_dir = os.path.join(docs_root, 'altro', 'report_ticket')
     os.makedirs(save_dir, exist_ok=True)
 
-    filename = build_ticket_report_file_name(date_from, date_to, current_user.username)
+    date_from = datetime.combine(report_dates['date_from'], time.min)
+    date_to = datetime.combine(report_dates['date_to'], time.min)
+    filename = build_ticket_report_file_name(
+        date_from,
+        date_to,
+        current_user.username,
+        suffix='multi' if report_dates['date_mode'] == 'multiple' else '',
+    )
     pdf_path = os.path.join(save_dir, filename)
 
     build_ticket_daily_report_pdf(
@@ -1207,7 +1489,8 @@ def export_report_pdf():
         tickets=tickets,
         created_by_name=current_user.full_name,
         date_from=date_from,
-        date_to=date_to
+        date_to=date_to,
+        selected_dates=report_dates['specific_dates'],
     )
 
     flash('Report PDF generato e salvato in Documenti > altro > report_ticket.', 'success')
@@ -1371,6 +1654,7 @@ def update_ticket_date():
                 # Change status to "In Lavorazione" when scheduled
                 if ticket.stato == 'Aperto':
                     ticket.stato = 'In Lavorazione'
+                    ticket.sync_work_timestamps()
 
             except ValueError as e:
                 return jsonify({'success': False, 'message': f'Formato data non valido: {str(e)}. Formati accettati: YYYY-MM-DD o YYYY-MM-DDTHH:MM:SS'}), 400

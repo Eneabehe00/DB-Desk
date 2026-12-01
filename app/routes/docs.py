@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, current_app, send_from_directory, redirect, url_for, flash
+from flask import Blueprint, render_template, request, current_app, send_from_directory, redirect, url_for, flash, jsonify
 from flask_login import login_required
 import os
 import zipfile
@@ -10,6 +10,8 @@ from werkzeug.utils import secure_filename
 
 docs_bp = Blueprint('docs', __name__)
 
+DEFAULT_CATEGORIES = ['manuali', 'contratti', 'preventivi', 'procedure', 'dev', 'altro']
+
 
 def _allowed_doc(filename, allowed_set):
     if not filename or '.' not in filename:
@@ -20,171 +22,190 @@ def _allowed_doc(filename, allowed_set):
 
 def _sanitize_relative_path(path):
     """Sanitizza un percorso relativo per prevenire directory traversal."""
-    import os.path
-
-    # Rimuovi eventuali percorsi assoluti
-    path = path.replace('\\', '/')
-
-    # Dividi il percorso in componenti
+    path = (path or '').replace('\\', '/')
     parts = []
     for part in path.split('/'):
         if part == '' or part == '.':
             continue
         elif part == '..':
-            # Rimuovi l'ultimo elemento (directory traversal)
             if parts:
                 parts.pop()
         else:
-            # Sanitizza il nome del file/cartella
-            parts.append(secure_filename(part))
-
-    # Ricostruisci il percorso
+            safe = secure_filename(part)
+            if safe:
+                parts.append(safe)
     return '/'.join(parts)
+
+
+def _safe_folder_name(name):
+    """Sanitizza un nome cartella mantenendo leggibilità."""
+    name = (name or '').strip().replace('\\', '/').split('/')[-1]
+    safe = secure_filename(name)
+    return safe
+
+
+def _category_dir(category):
+    docs_root = current_app.config['DOCS_FOLDER']
+    return os.path.join(docs_root, category)
+
+
+def _resolve_target_dir(category, dest_path=''):
+    """Restituisce la directory di destinazione sotto la categoria."""
+    category_dir = _category_dir(category)
+    dest_path = _sanitize_relative_path(dest_path)
+    target = os.path.join(category_dir, dest_path) if dest_path else category_dir
+    category_real = os.path.realpath(category_dir)
+    target_real = os.path.realpath(target)
+    try:
+        if os.path.commonpath([category_real, target_real]) != category_real:
+            return category_dir, ''
+    except ValueError:
+        return category_dir, ''
+    return target, dest_path
+
+
+def _list_subfolders(category):
+    """Elenca ricorsivamente le sottocartelle relative a una categoria."""
+    category_dir = _category_dir(category)
+    if not os.path.isdir(category_dir):
+        return []
+    folders = []
+    for root, dirs, _files in os.walk(category_dir):
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.'))
+        for d in dirs:
+            full = os.path.join(root, d)
+            rel = os.path.relpath(full, category_dir).replace('\\', '/')
+            folders.append(rel)
+    return folders
 
 
 def _extract_archive(archive_path, extract_to):
     """Estrae un archivio in una directory specifica."""
     try:
-        if archive_path.endswith(('.zip', '.ZIP')):
+        lower = archive_path.lower()
+        if lower.endswith('.zip'):
             with zipfile.ZipFile(archive_path, 'r') as zip_ref:
                 zip_ref.extractall(extract_to)
-        elif archive_path.endswith(('.tar.gz', '.tgz', '.TAR.GZ', '.TGZ')):
+        elif lower.endswith(('.tar.gz', '.tgz')):
             with tarfile.open(archive_path, 'r:gz') as tar_ref:
                 tar_ref.extractall(extract_to)
-        elif archive_path.endswith(('.tar.bz2', '.tbz2', '.TAR.BZ2', '.TBZ2')):
+        elif lower.endswith(('.tar.bz2', '.tbz2')):
             with tarfile.open(archive_path, 'r:bz2') as tar_ref:
                 tar_ref.extractall(extract_to)
-        elif archive_path.endswith(('.tar', '.TAR')):
+        elif lower.endswith('.tar'):
             with tarfile.open(archive_path, 'r') as tar_ref:
                 tar_ref.extractall(extract_to)
+        else:
+            return False
         return True
     except Exception as e:
         current_app.logger.error(f"Errore durante l'estrazione dell'archivio {archive_path}: {e}")
         return False
 
 
-def _copy_folder_structure(source_dir, target_dir):
-    """Copia una struttura di cartelle mantenendo la gerarchia."""
-    for root, dirs, files in os.walk(source_dir):
-        # Calcola il percorso relativo dalla directory sorgente
-        relative_path = os.path.relpath(root, source_dir)
-        if relative_path == '.':
-            current_target = target_dir
-        else:
-            current_target = os.path.join(target_dir, relative_path)
-
-        # Crea le directory se non esistono
-        os.makedirs(current_target, exist_ok=True)
-
-        # Copia i file
-        for file in files:
-            src_file = os.path.join(root, file)
-            dst_file = os.path.join(current_target, file)
-            if os.path.isfile(src_file):
-                shutil.copy2(src_file, dst_file)
-
-
-def _process_uploaded_files(files, category):
-    """Processa i file caricati, gestendo archivi e cartelle."""
-    docs_root = current_app.config['DOCS_FOLDER']
-    category_dir = os.path.join(docs_root, category)
-    os.makedirs(category_dir, exist_ok=True)
-
-    uploaded_files = []
-    extracted_archives = []
-
-    # Verifica se stiamo caricando file con struttura di cartelle
-    has_folder_structure = any('/' in file.filename or '\\' in file.filename for file in files if file.filename)
-
-    for file in files:
-        if file.filename == '':
-            continue
-
-        original_fname = file.filename
-        fname = secure_filename(file.filename)
-
-        # Gestisci percorsi relativi per cartelle (quando si trascina una cartella)
-        if '/' in original_fname or '\\' in original_fname:
-            # È un file con percorso relativo (da drag & drop di cartella)
-            # Usa il nome originale per preservare la struttura delle cartelle
-            relative_path = original_fname.replace('\\', '/')
-
-            # Assicura che il percorso abbia una struttura di cartelle valida
-            if not os.path.dirname(relative_path):
-                # Se non c'è una cartella nel percorso, creane una
-                relative_path = f"Documenti/{os.path.basename(relative_path)}"
-
-            # Valida e sanitizza il percorso
-            relative_path = _sanitize_relative_path(relative_path)
-
-            save_path = os.path.join(category_dir, relative_path)
-
-            # Crea tutte le directory necessarie
-            os.makedirs(os.path.dirname(save_path), exist_ok=True)
-
-            if _allowed_doc(os.path.basename(relative_path), current_app.config['ALLOWED_DOC_EXTENSIONS']):
-                file.save(save_path)
-                uploaded_files.append(relative_path)
-            else:
-                flash(f'Estensione file non permessa: {os.path.basename(relative_path)}', 'error')
-        elif fname.endswith(('.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.tar.gz', '.tar.bz2')):
-            # Gestisci archivio
-            temp_dir = tempfile.mkdtemp()
-            try:
-                temp_archive_path = os.path.join(temp_dir, fname)
-                file.save(temp_archive_path)
-
-                # Estrai l'archivio in una sottodirectory
-                extract_dir = os.path.join(category_dir, fname.rsplit('.', 1)[0])
-                os.makedirs(extract_dir, exist_ok=True)
-
-                if _extract_archive(temp_archive_path, extract_dir):
-                    extracted_archives.append(fname)
-                    archive_name = fname.rsplit('.', 1)[0]
-                    uploaded_files.extend(_get_files_from_directory_with_prefix(extract_dir, archive_name))
-                else:
-                    flash(f'Errore nell\'estrazione dell\'archivio {fname}.', 'error')
-            finally:
-                shutil.rmtree(temp_dir, ignore_errors=True)
-        else:
-            # File regolare
-            if _allowed_doc(fname, current_app.config['ALLOWED_DOC_EXTENSIONS']):
-                save_path = os.path.join(category_dir, fname)
-                file.save(save_path)
-                uploaded_files.append(fname)
-            else:
-                flash(f'Estensione file non permessa: {fname}', 'error')
-
-    return uploaded_files, extracted_archives
-
-
-def _get_files_from_directory(directory):
-    """Restituisce una lista di tutti i file in una directory ricorsivamente."""
-    files = []
-    for root, dirs, filenames in os.walk(directory):
-        for filename in filenames:
-            full_path = os.path.join(root, filename)
-            rel_path = os.path.relpath(full_path, directory)
-            files.append(rel_path)
-    return files
-
-
 def _get_files_from_directory_with_prefix(directory, prefix):
     """Restituisce una lista di tutti i file in una directory ricorsivamente con prefisso."""
     files = []
-    for root, dirs, filenames in os.walk(directory):
+    for root, _dirs, filenames in os.walk(directory):
         for filename in filenames:
             full_path = os.path.join(root, filename)
-            rel_path = os.path.relpath(full_path, directory)
+            rel_path = os.path.relpath(full_path, directory).replace('\\', '/')
             files.append(f"{prefix}/{rel_path}")
     return files
 
 
-def _allowed_doc(filename, allowed_set):
-    if not filename or '.' not in filename:
-        return False
-    ext = filename.rsplit('.', 1)[1].lower()
-    return ext in {e.strip().lower() for e in allowed_set}
+def _process_uploaded_files(files, category, dest_path=''):
+    """Processa i file caricati, gestendo archivi e cartelle."""
+    target_base, dest_path = _resolve_target_dir(category, dest_path)
+    os.makedirs(target_base, exist_ok=True)
+
+    uploaded_files = []
+    extracted_archives = []
+    errors = []
+    allowed = current_app.config['ALLOWED_DOC_EXTENSIONS']
+
+    for file in files:
+        if not file or not file.filename:
+            continue
+
+        original_fname = file.filename.replace('\\', '/')
+
+        # File con percorso relativo (cartella trascinata / webkitdirectory)
+        if '/' in original_fname:
+            relative_path = _sanitize_relative_path(original_fname)
+            if not relative_path:
+                errors.append(f'Percorso non valido: {original_fname}')
+                continue
+
+            basename = os.path.basename(relative_path)
+            if not _allowed_doc(basename, allowed):
+                errors.append(f'Estensione file non permessa: {basename}')
+                continue
+
+            save_path = os.path.join(target_base, relative_path)
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            file.save(save_path)
+            stored = f"{dest_path}/{relative_path}" if dest_path else relative_path
+            uploaded_files.append(stored.replace('\\', '/'))
+            continue
+
+        fname = secure_filename(os.path.basename(original_fname))
+        if not fname:
+            errors.append(f'Nome file non valido: {original_fname}')
+            continue
+
+        lower = fname.lower()
+        if lower.endswith(('.zip', '.tar', '.gz', '.bz2', '.tar.gz', '.tar.bz2', '.tgz', '.tbz2')):
+            # Solo zip/tar sono estraibili; rar/7z restano come file se permessi
+            is_extractable = (
+                lower.endswith('.zip')
+                or lower.endswith('.tar')
+                or lower.endswith('.tar.gz')
+                or lower.endswith('.tgz')
+                or lower.endswith('.tar.bz2')
+                or lower.endswith('.tbz2')
+            )
+            if is_extractable:
+                temp_dir = tempfile.mkdtemp()
+                try:
+                    temp_archive_path = os.path.join(temp_dir, fname)
+                    file.save(temp_archive_path)
+                    archive_stem = fname.rsplit('.', 1)[0]
+                    if lower.endswith(('.tar.gz', '.tgz')):
+                        archive_stem = fname[:-7] if lower.endswith('.tar.gz') else fname[:-4]
+                    elif lower.endswith(('.tar.bz2', '.tbz2')):
+                        archive_stem = fname[:-8] if lower.endswith('.tar.bz2') else fname[:-5]
+                    archive_stem = secure_filename(archive_stem) or 'archivio'
+                    extract_dir = os.path.join(target_base, archive_stem)
+                    os.makedirs(extract_dir, exist_ok=True)
+                    if _extract_archive(temp_archive_path, extract_dir):
+                        extracted_archives.append(fname)
+                        prefix = f"{dest_path}/{archive_stem}" if dest_path else archive_stem
+                        uploaded_files.extend(
+                            _get_files_from_directory_with_prefix(extract_dir, prefix)
+                        )
+                    else:
+                        errors.append(f"Errore nell'estrazione dell'archivio {fname}.")
+                finally:
+                    shutil.rmtree(temp_dir, ignore_errors=True)
+                continue
+
+        if _allowed_doc(fname, allowed):
+            save_path = os.path.join(target_base, fname)
+            file.save(save_path)
+            stored = f"{dest_path}/{fname}" if dest_path else fname
+            uploaded_files.append(stored)
+        else:
+            errors.append(f'Estensione file non permessa: {fname}')
+
+    return uploaded_files, extracted_archives, errors
+
+
+def _wants_json():
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return True
+    best = request.accept_mimetypes.best_match(['application/json', 'text/html'])
+    return best == 'application/json'
 
 
 @docs_bp.route('/')
@@ -192,28 +213,28 @@ def _allowed_doc(filename, allowed_set):
 def index():
     category = request.args.get('category', 'manuali')
     q = (request.args.get('q') or '').strip().lower()
-    current_path = request.args.get('path', '').strip('/')
+    current_path = _sanitize_relative_path(request.args.get('path', ''))
 
     docs_root = current_app.config['DOCS_FOLDER']
-    default_categories = ['manuali', 'contratti', 'preventivi', 'procedure', 'dev', 'altro']
     os.makedirs(docs_root, exist_ok=True)
-    # Assicura le cartelle di default
-    for c in default_categories:
+    for c in DEFAULT_CATEGORIES:
         os.makedirs(os.path.join(docs_root, c), exist_ok=True)
 
-    # Legge dinamicamente gli argomenti disponibili (cartelle)
     categories = sorted([
         d for d in os.listdir(docs_root)
         if os.path.isdir(os.path.join(docs_root, d))
     ])
 
-    # Se l'argomento richiesto non esiste, ripiega su manuali o primo disponibile
     if category not in categories:
         category = 'manuali' if 'manuali' in categories else (categories[0] if categories else 'manuali')
 
-    base_dir = os.path.join(docs_root, category)
-    if current_path:
-        base_dir = os.path.join(base_dir, current_path)
+    base_dir, current_path = _resolve_target_dir(category, current_path)
+    # Non creare cartelle solo navigando: solo se esiste già o path vuoto
+    if current_path and not os.path.isdir(base_dir):
+        flash('Cartella non trovata.', 'warning')
+        return redirect(url_for('docs.index', category=category))
+
+    if not current_path:
         os.makedirs(base_dir, exist_ok=True)
 
     files = []
@@ -228,23 +249,24 @@ def index():
                 if not q or q in fname.lower():
                     files.append(fname)
     except OSError:
-        # Directory non accessibile, mostra lista vuota
         pass
 
     allowed_exts = sorted(list(current_app.config['ALLOWED_DOC_EXTENSIONS']))
 
-    # Costruisci il breadcrumb
     breadcrumbs = []
     if current_path:
         parts = current_path.split('/')
         current_breadcrumb_path = ''
         for part in parts:
-            current_breadcrumb_path += part
+            current_breadcrumb_path = f"{current_breadcrumb_path}/{part}" if current_breadcrumb_path else part
             breadcrumbs.append({
                 'name': part,
                 'path': current_breadcrumb_path
             })
-            current_breadcrumb_path += '/'
+
+    # Albero cartelle per categoria (per selettore destinazione)
+    folders_by_category = {c: _list_subfolders(c) for c in categories}
+    max_upload_mb = int(current_app.config.get('MAX_CONTENT_LENGTH', 25 * 1024 * 1024) / (1024 * 1024))
 
     return render_template(
         'docs/index.html',
@@ -255,33 +277,120 @@ def index():
         q=q,
         current_path=current_path,
         breadcrumbs=breadcrumbs,
-        allowed_exts=allowed_exts
+        allowed_exts=allowed_exts,
+        folders_by_category=folders_by_category,
+        max_upload_mb=max_upload_mb,
     )
+
+
+@docs_bp.route('/api/folders')
+@login_required
+def api_folders():
+    category = request.args.get('category') or 'manuali'
+    docs_root = current_app.config['DOCS_FOLDER']
+    if not os.path.isdir(os.path.join(docs_root, category)):
+        return jsonify({'folders': []})
+    return jsonify({'folders': _list_subfolders(category)})
+
+
+@docs_bp.route('/create_folder', methods=['POST'])
+@login_required
+def create_folder():
+    category = request.form.get('category') or 'manuali'
+    parent_path = request.form.get('parent_path') or request.form.get('dest_path') or ''
+    folder_name = _safe_folder_name(request.form.get('folder_name') or '')
+
+    if not folder_name:
+        msg = 'Nome cartella non valido.'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 400
+        flash(msg, 'error')
+        return redirect(url_for('docs.index', category=category, path=parent_path))
+
+    parent_dir, parent_path = _resolve_target_dir(category, parent_path)
+    if parent_path and not os.path.isdir(parent_dir):
+        msg = 'Cartella padre non trovata.'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 404
+        flash(msg, 'error')
+        return redirect(url_for('docs.index', category=category))
+
+    new_dir = os.path.join(parent_dir, folder_name)
+    new_rel = f"{parent_path}/{folder_name}" if parent_path else folder_name
+
+    if os.path.exists(new_dir):
+        msg = f'La cartella "{folder_name}" esiste già.'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 409
+        flash(msg, 'warning')
+        return redirect(url_for('docs.index', category=category, path=parent_path))
+
+    try:
+        os.makedirs(new_dir, exist_ok=False)
+        msg = f'Cartella "{folder_name}" creata con successo.'
+        if _wants_json():
+            return jsonify({
+                'success': True,
+                'message': msg,
+                'folder': new_rel,
+                'folders': _list_subfolders(category),
+            })
+        flash(msg, 'success')
+        return redirect(url_for('docs.index', category=category, path=new_rel))
+    except OSError as e:
+        msg = f'Errore durante la creazione della cartella: {e}'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 500
+        flash(msg, 'error')
+        return redirect(url_for('docs.index', category=category, path=parent_path))
 
 
 @docs_bp.route('/upload', methods=['POST'])
 @login_required
 def upload():
     category = request.form.get('category') or 'manuali'
+    dest_path = request.form.get('dest_path') or ''
 
     if 'files' not in request.files and 'file' not in request.files:
-        flash('Nessun file selezionato.', 'error')
-        return redirect(url_for('docs.index', category=category))
+        msg = 'Nessun file selezionato.'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 400
+        flash(msg, 'error')
+        return redirect(url_for('docs.index', category=category, path=dest_path))
 
-    # Supporta sia il caricamento singolo che multiplo
     files = []
     if 'files' in request.files:
         files = request.files.getlist('files')
     elif 'file' in request.files:
         files = [request.files['file']]
 
-    if not files or all(f.filename == '' for f in files):
-        flash('Nessun file selezionato.', 'error')
-        return redirect(url_for('docs.index', category=category))
+    if not files or all(not f.filename for f in files):
+        msg = 'Nessun file selezionato.'
+        if _wants_json():
+            return jsonify({'success': False, 'error': msg}), 400
+        flash(msg, 'error')
+        return redirect(url_for('docs.index', category=category, path=dest_path))
 
-    uploaded_files, extracted_archives = _process_uploaded_files(files, category)
+    uploaded_files, extracted_archives, errors = _process_uploaded_files(files, category, dest_path)
 
-    # Messaggi di successo
+    if _wants_json():
+        success = bool(uploaded_files or extracted_archives)
+        return jsonify({
+            'success': success,
+            'uploaded': uploaded_files,
+            'extracted': extracted_archives,
+            'errors': errors,
+            'redirect': url_for('docs.index', category=category, path=dest_path),
+            'message': (
+                f'Caricati {len(uploaded_files)} documenti.'
+                if len(uploaded_files) > 1
+                else ('Documento caricato con successo.' if uploaded_files else None)
+            ),
+        }), (200 if success else 400)
+
+    for err in errors:
+        flash(err, 'error')
+
     if uploaded_files:
         if len(uploaded_files) == 1:
             flash('Documento caricato con successo.', 'success')
@@ -297,15 +406,13 @@ def upload():
     if not uploaded_files and not extracted_archives:
         flash('Nessun file valido caricato.', 'warning')
 
-    return redirect(url_for('docs.index', category=category))
+    return redirect(url_for('docs.index', category=category, path=dest_path))
 
 
 @docs_bp.route('/view/<path:category>/<path:filepath>')
 @login_required
 def view(category, filepath):
     docs_root = current_app.config['DOCS_FOLDER']
-    # filepath potrebbe contenere sia il percorso che il nome file
-    # Separiamo il percorso dalla directory dal nome del file
     filepath_parts = filepath.split('/')
     filename = filepath_parts[-1]
     subpath = '/'.join(filepath_parts[:-1]) if len(filepath_parts) > 1 else ''
@@ -363,14 +470,11 @@ def delete_folder():
         flash('Cartella non trovata.', 'error')
         return redirect(url_for('docs.index', category=category, path=current_path))
 
-    # Controllo di sicurezza: non eliminare le cartelle di sistema
-    default_categories = ['manuali', 'contratti', 'preventivi', 'procedure', 'dev', 'altro']
-    if foldername in default_categories and not current_path:
+    if foldername in DEFAULT_CATEGORIES and not current_path:
         flash('Non è possibile eliminare le categorie principali del sistema.', 'error')
         return redirect(url_for('docs.index', category=category, path=current_path))
 
     try:
-        import shutil
         shutil.rmtree(folder_path)
         flash('Cartella eliminata con successo.', 'success')
     except OSError as e:

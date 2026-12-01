@@ -105,6 +105,11 @@
                             <span class="badge-soft {{ 'badge-soft-success' if cliente.is_active else 'badge-soft-secondary' }} fs-6">
                                 {{ 'Attivo' if cliente.is_active else 'Inattivo' }}
                             </span>
+                            {% if cliente.ha_contratto %}
+                                <span class="badge-soft badge-soft-warning">
+                                    <i class="bi bi-file-earmark-check me-1"></i>{{ cliente.tipo_contratto }}
+                                </span>
+                            {% endif %}
                             {% if cliente.settore %}
                                 <span class="badge-soft badge-soft-info">
                                     <i class="bi bi-tag-fill me-1"></i>{{ cliente.settore }}
@@ -117,6 +122,12 @@
                             {% endif %}
                         </div>
                         <h2 class="fw-bold mb-1">{{ cliente.ragione_sociale }}</h2>
+                        {% if cliente.codice_punto_vendita or cliente.referente %}
+                        <div class="text-muted mb-2">
+                            {% if cliente.codice_punto_vendita %}<span class="me-3"><i class="bi bi-shop me-1"></i>{{ cliente.codice_punto_vendita }}</span>{% endif %}
+                            {% if cliente.referente %}<span><i class="bi bi-person me-1"></i>{{ cliente.referente }}</span>{% endif %}
+                        </div>
+                        {% endif %}
                         <div class="d-flex align-items-center text-muted flex-wrap gap-3 mb-3">
                             <div>
                                 <i class="bi bi-envelope me-1"></i>
@@ -132,6 +143,14 @@
                                 </a>
                             </div>
                             {% endif %}
+                            {% for cell in cliente.cellulari %}
+                            <div>
+                                <i class="bi bi-phone me-1"></i>
+                                <a href="tel:{{ cell }}" class="text-decoration-none text-reset fw-medium">
+                                    {{ cell }}
+                                </a>
+                            </div>
+                            {% endfor %}
                         </div>
 
                         <!-- Riepilogo in Header (Secondo piano) -->
@@ -256,7 +275,8 @@
                     <ul class="nav nav-pills nav-pills-custom" id="clientDetailTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tickets-tab" data-bs-toggle="tab" data-bs-target="#tickets" type="button" role="tab">
-                                <i class="bi bi-ticket-detailed me-2"></i>Ultimi Ticket
+                                <i class="bi bi-clock-history me-2"></i>Storico Interventi
+                                <span class="badge rounded-pill bg-light text-dark ms-1">{{ storico_interventi|length }}</span>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -275,42 +295,51 @@
             </div>
             <div class="card-body p-4">
                 <div class="tab-content" id="clientDetailTabsContent">
-                    <!-- Tab Ticket -->
+                    <!-- Tab Storico Interventi -->
                     <div class="tab-pane fade show active" id="tickets" role="tabpanel">
-                        {% if ultimi_tickets %}
+                        {% if storico_interventi %}
                         <div class="table-responsive">
                             <table class="table table-hover align-middle border-0">
                                 <thead class="bg-light">
                                     <tr>
-                                        <th class="border-0 rounded-start">Numero</th>
-                                        <th class="border-0">Titolo</th>
+                                        <th class="border-0 rounded-start">Data/Ora</th>
+                                        <th class="border-0">Tipo</th>
+                                        <th class="border-0">Numero</th>
+                                        <th class="border-0">Attività</th>
+                                        <th class="border-0">Tecnico</th>
                                         <th class="border-0">Stato</th>
-                                        <th class="border-0">Priorità</th>
-                                        <th class="border-0 rounded-end text-end">Azioni</th>
+                                        <th class="border-0 rounded-end">Chiusura</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {% for ticket in ultimi_tickets %}
-                                    <tr onclick="window.location.href='{{ url_for('tickets.view_ticket', id=ticket.id) }}'" style="cursor: pointer;">
-                                        <td><span class="fw-bold text-primary">{{ ticket.numero_ticket }}</span></td>
+                                    {% for item in storico_interventi %}
+                                    <tr onclick="window.location.href='{{ item.url }}'" style="cursor: pointer;">
                                         <td>
-                                            {{ ticket.titolo[:50] }}{% if ticket.titolo|length > 50 %}...{% endif %}
-                                            {% if ticket.is_scaduto %}
-                                                <i class="bi bi-exclamation-triangle text-danger" title="Scaduto"></i>
+                                            <div class="fw-medium">{{ item.data.strftime('%d/%m/%Y') if item.data else '—' }}</div>
+                                            <small class="text-muted">{{ item.data.strftime('%H:%M') if item.data else '' }}</small>
+                                        </td>
+                                        <td>
+                                            {% if item.tipo == 'foglio' %}
+                                                <span class="badge-soft badge-soft-info">Foglio tecnico</span>
+                                            {% else %}
+                                                <span class="badge-soft badge-soft-primary">Ticket</span>
                                             {% endif %}
                                         </td>
+                                        <td><span class="fw-bold text-primary">{{ item.numero }}</span></td>
                                         <td>
-                                            <span class="badge-soft badge-soft-{{ 'success' if ticket.stato == 'Risolto' else 'warning' if ticket.stato == 'In Lavorazione' else 'danger' if ticket.stato == 'Aperto' else 'secondary' }}">
-                                                {{ ticket.stato }}
+                                            {{ item.titolo[:60] }}{% if item.titolo and item.titolo|length > 60 %}...{% endif %}
+                                            {% if item.ora_inizio and item.tipo == 'ticket' %}
+                                                <div class="small text-muted">Lavorazione {{ item.ora_inizio.strftime('%d/%m/%Y %H:%M') }}{% if item.ora_fine %} → {{ item.ora_fine.strftime('%H:%M') }}{% endif %}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small">{{ item.tecnico or '—' }}</td>
+                                        <td>
+                                            <span class="badge-soft badge-soft-{{ 'success' if item.stato in ['Risolto', 'Completato', 'Inviato'] else 'warning' if item.stato in ['In Lavorazione', 'In compilazione'] else 'danger' if item.stato == 'Aperto' else 'secondary' }}">
+                                                {{ item.stato }}
                                             </span>
                                         </td>
-                                        <td>
-                                            <span class="badge-soft badge-soft-{{ 'danger' if ticket.priorita == 'Critica' else 'warning' if ticket.priorita == 'Alta' else 'info' if ticket.priorita == 'Media' else 'secondary' }}">
-                                                {{ ticket.priorita }}
-                                            </span>
-                                        </td>
-                                        <td class="text-end">
-                                            <i class="bi bi-chevron-right text-muted"></i>
+                                        <td class="small text-muted">
+                                            {{ item.closed_at.strftime('%d/%m/%Y %H:%M') if item.closed_at else '—' }}
                                         </td>
                                     </tr>
                                     {% endfor %}
@@ -327,7 +356,7 @@
                         {% else %}
                         <div class="text-center py-5 text-muted">
                             <i class="bi bi-ticket fs-1 mb-3 d-block opacity-25"></i>
-                            <p>Nessun ticket presente per questo cliente.</p>
+                            <p>Nessun intervento registrato su questo punto vendita.</p>
                             <a href="{{ url_for('tickets.new_ticket') }}?cliente={{ cliente.id }}" class="btn btn-primary rounded-pill px-4">
                                 Crea il primo ticket
                             </a>
@@ -392,12 +421,26 @@
                             <div class="col-md-6">
                                 <h6 class="fw-bold mb-3 text-uppercase small text-muted">Dettagli Contatto</h6>
                                 <div class="bg-light p-3 rounded-3 border-start border-4 border-primary">
+                                    {% if cliente.referente %}
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Referente</small>
+                                        <span class="fw-medium">{{ cliente.referente }}</span>
+                                    </div>
+                                    {% endif %}
                                     <div class="mb-2">
                                         <small class="text-muted d-block">Email Principale</small>
                                         <a href="mailto:{{ cliente.email }}" class="text-decoration-none fw-medium">
                                             <i class="bi bi-envelope me-1"></i>{{ cliente.email }}
                                         </a>
                                     </div>
+                                    {% if cliente.pec %}
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">PEC</small>
+                                        <a href="mailto:{{ cliente.pec }}" class="text-decoration-none fw-medium">
+                                            <i class="bi bi-envelope-check me-1"></i>{{ cliente.pec }}
+                                        </a>
+                                    </div>
+                                    {% endif %}
                                     {% if cliente.telefono %}
                                     <div class="mb-2">
                                         <small class="text-muted d-block">Telefono Fisso</small>
@@ -406,11 +449,19 @@
                                         </a>
                                     </div>
                                     {% endif %}
-                                    {% if cliente.cellulare %}
+                                    {% for cell in cliente.cellulari %}
                                     <div class="mb-2">
-                                        <small class="text-muted d-block">Cellulare</small>
-                                        <a href="tel:{{ cliente.cellulare }}" class="text-decoration-none fw-medium">
-                                            <i class="bi bi-phone me-1"></i>{{ cliente.cellulare }}
+                                        <small class="text-muted d-block">Cellulare{% if cliente.cellulari|length > 1 %} {{ loop.index }}{% endif %}</small>
+                                        <a href="tel:{{ cell }}" class="text-decoration-none fw-medium">
+                                            <i class="bi bi-phone me-1"></i>{{ cell }}
+                                        </a>
+                                    </div>
+                                    {% endfor %}
+                                    {% if cliente.telefono_2 %}
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Telefono secondario</small>
+                                        <a href="tel:{{ cliente.telefono_2 }}" class="text-decoration-none fw-medium">
+                                            <i class="bi bi-telephone-plus me-1"></i>{{ cliente.telefono_2 }}
                                         </a>
                                     </div>
                                     {% endif %}
@@ -431,9 +482,30 @@
                                         <code class="fw-bold">{{ cliente.partita_iva }}</code>
                                     </div>
                                     {% endif %}
-                                    {% if not cliente.codice_fiscale and not cliente.partita_iva %}
+                                    {% if cliente.codice_punto_vendita %}
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Codice Punto Vendita</small>
+                                        <code class="fw-bold">{{ cliente.codice_punto_vendita }}</code>
+                                    </div>
+                                    {% endif %}
+                                    {% if not cliente.codice_fiscale and not cliente.partita_iva and not cliente.codice_punto_vendita %}
                                     <p class="text-muted small mb-0">Nessun dato fiscale inserito.</p>
                                     {% endif %}
+                                </div>
+                                <h6 class="fw-bold mb-3 mt-4 text-uppercase small text-muted">Contratto</h6>
+                                <div class="bg-light p-3 rounded-3 border-start border-4 border-warning">
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Tipo di contratto</small>
+                                        <span class="fw-medium">{{ cliente.tipo_contratto or 'Nessun contratto' }}</span>
+                                    </div>
+                                    <div class="mb-0">
+                                        <small class="text-muted d-block">Orario coperto dal contratto</small>
+                                        {% if cliente.fascia_oraria_label %}
+                                        <span class="fw-medium"><i class="bi bi-clock me-1"></i>Fascia oraria {{ cliente.fascia_oraria_label }}</span>
+                                        {% else %}
+                                        <span class="text-muted">Nessuna fascia oraria</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
                             {% if cliente.indirizzo_completo %}
@@ -476,7 +548,11 @@
                     <a href="mailto:{{ cliente.email }}" class="btn btn-light rounded-pill">
                         <i class="bi bi-envelope me-2"></i>Invia Email
                     </a>
-                    {% if cliente.telefono %}
+                    {% if cliente.cellulari %}
+                    <a href="tel:{{ cliente.cellulari[0] }}" class="btn btn-light rounded-pill">
+                        <i class="bi bi-phone me-2"></i>Chiama cellulare
+                    </a>
+                    {% elif cliente.telefono %}
                     <a href="tel:{{ cliente.telefono }}" class="btn btn-light rounded-pill">
                         <i class="bi bi-telephone me-2"></i>Chiama
                     </a>

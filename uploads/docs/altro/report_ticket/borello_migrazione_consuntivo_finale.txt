@@ -1,0 +1,248 @@
+================================================================================
+CONSUNTIVO FINALE – MIGRAZIONE BILANCE BORELLO → UNES/U2
+================================================================================
+
+Committente:            Borello / Supermercati Borello
+Esecutore:              MAREL S.R.L. – Reparto tecnico-informatico
+Periodo:                11/05/2026 – 09/06/2026
+Documento:              Relazione descrittiva lavori svolti con ripartizione ore
+Data:                   22/06/2026
+Fonti:                  borello_migrazione_tickets.txt | borello_migrazione_preventivo.txt
+
+--------------------------------------------------------------------------------
+PREMESSA
+--------------------------------------------------------------------------------
+
+Il presente documento descrive in modo narrativo tutte le attività svolte per
+la migrazione del parco bilance Borello (circa 290 bilance su 50 punti vendita)
+verso l'ecosistema Unes/U2.
+
+Le ore indicate sono un consuntivo effettivo revisionato: i tempi registrati
+sui ticket giornalieri risultavano sovrastimati rispetto all'effettivo impiego
+(numerose attività con finestra oraria ampia ma lavoro frazionato). Sono stati
+pertanto adeguati i seguenti reparti:
+  • Webapp di migrazione: consolidato a 40 ore totali (stima progetto originale)
+  • Assistenza post go-live 01-02/06: ridotto a 5 ore effettive
+  • Attività del 06/06 (firmware/RGI): esclusa dal consuntivo
+
+Esclusi dal perimetro: layout ortofrutta self-service, relazione SIPOS,
+installazione nuovo PV Venaria 3.
+
+================================================================================
+PARTE 1 – DESCRIZIONE DEL LAVORO SVOLTO (PER REPARTO)
+================================================================================
+
+--------------------------------------------------------------------------------
+REPARTO A – PREPARAZIONE DATABASE E ANAGRAFICA
+Totale reparto: 26h 29m
+--------------------------------------------------------------------------------
+
+Comprende tutte le attività propedeutiche alla migrazione: analisi e conversione
+dell'anagrafica articoli (oltre 5.000 referenze), script di parsing PLU,
+configurazione database bilancia (alberatura sezioni, utenti, formati etichetta,
+pubblicità), tracciati QR/barcode, adeguamento file variazioni (BZVARP/BZVATE)
+e ricostruzione database per allineamento codici Unes/Borello.
+
+  • TK2026050007 | 11/05 | 3h 1m | Daniel Mihai
+    Pianificazione passaggio del 31/05 con direttori tecnici Borello/U2.
+    Organizzazione file Excel 5.000+ articoli, import su bilancia, tracciato
+    QR code, test di stampa, parser RGI.
+
+  • TK2026050015 | 12/05 | 8h 30m | Daniel Mihai
+    Script conversione prodotti Excel → CSV (formato PLU P03|8989).
+    Configurazione database bilancia in sede (Castiglione), preparazione test
+    con Salvatore Pergola e direttori tecnici U2.
+
+  • TK2026050010 | 13/05 | 2h 1m | Daniel Mihai
+    Test importazione, script parser campi. Completamento inizializzazione DB:
+    alberatura sezioni, creazione utenti, formato etichetta, pubblicità.
+    Verifica articoli con Salvatore Pergola.
+
+  • TK2026050034 | 14/05 | 1h | Daniel Mihai
+    Modifiche accenti prodotti e formato etichetta per presentazione Unes.
+
+  • TK2026060040 | 05/06 | 8h 37m | Daniel Mihai
+    Analisi nuovo invio massivo variazioni: anomalie file BZVARP/BZVATE,
+    mancanza campo univoco CSV, pianificazione migrazione serale correttiva.
+
+  • TK2026060042 | 05/06 | 20m | Enea Beheluli
+    Segnalazione dati tara mancanti su PV Via Pilo; organizzazione aggiornamento
+    serale con invio massivo dati.
+
+  • TK2026060048 | 05/06 | 3h | Enea Beheluli
+    Ricostruzione database bilance: integrazione codici articolo Unes con
+    codici storici Borello su nuovo tracciato file fornito dal cliente.
+    Preparazione migrazione serale DB + LineData.
+
+--------------------------------------------------------------------------------
+REPARTO B – SVILUPPO WEBAPP DI MIGRAZIONE MASSIVA
+Totale reparto: 40h 00m  (ore effettive revisionate)
+--------------------------------------------------------------------------------
+
+Progettazione e realizzazione della piattaforma software per migrare in massa
+le bilance Dibal: script batch di scansione parco bilance e alberatura reparti,
+interfaccia web con ping, import selettivo (DB MySQL, LineData, formati
+etichetta, logo), log realtime, stop emergenza, ottimizzazione performance,
+deploy su server Borello (Python embedded, exe), miglioramenti UI e selezione
+mirata punti vendita.
+
+  • TK2026050074 | 18/05 | 9h | Daniel Mihai
+    Avvio webapp: script batch scansione bilance attive, frontend import file,
+    sovrascrittura database. Definizione architettura import (DB, LineData,
+    formati, logo).
+
+  • TK2026050056 | 18/05 | 8h | Daniel Mihai
+    Continuazione sviluppo script e webapp import massivo. Lavoro congiunto
+    con Enea Beheluli.
+
+  • TK2026050078 | 21/05 | 2h | Enea Beheluli
+    Continuazione progetto passaggio Borello → Unes.
+
+  • TK2026050099 | 25/05 | 3h | Enea Beheluli
+    Test bilance, nuove funzionalità sul programma di migrazione. Lavoro di team.
+
+  • TK2026050093 | 26/05 | 8h | Daniel Mihai
+    UI migliorata, cache browser, icone stato negozi, log ordinati, performance
+    15 sec/bilancia (2 parallele). Config centralizzato, exe, dropdown negozi.
+
+  • TK2026050106 | 26/05 | 4h | Enea Beheluli
+    Continuazione sviluppo migrazione Borello → U2. Lavoro di team.
+
+  • TK2026050130 | 29/05 | 5h | Enea Beheluli
+    Deploy programma su server Borello (Python embedded). Test simulazione
+    domenica su 3 negozi. Fix bug caratteri non ASCII MySQL. Progetto pronto.
+
+  • TK2026060045 | 05/06 | 1h | Enea Beheluli
+    Aggiornamento webapp: selezione rapida PV per IP, alberatura master/slave,
+    reparto. Miglioramento frontend per migrazioni mirate.
+
+--------------------------------------------------------------------------------
+REPARTO C – TEST E VALIDAZIONE PRE-GO-LIVE
+Totale reparto: 10h 54m
+--------------------------------------------------------------------------------
+
+Test funzionali con bilance in ufficio e in negozio pilota, verifica QR/barcode
+in cassa, gestione file variazioni, checklist negozi per domenica 31/05,
+coordinamento test con referente IT Borello (Salvatore Pergola).
+
+  • TK2026050098 | 25/05 | 1h 30m | Enea Beheluli
+    Test master/slave con nuovo database: coesistenza barcode e QR code.
+
+  • TK2026050102 | 26/05 | 14m | Daniel Mihai
+    Organizzazione appuntamento test programma migrazione con Salvatore.
+
+  • TK2026050123 | 28/05 | 30m | Enea Beheluli
+    Checklist negozi da aggiornare domenica 31/05.
+
+  • TK2026050110 | 29/05 | 8h 40m | Daniel Mihai
+    Test QR code e barcode in cassa, gestione BZVARP/BZVATE, test reparti
+    macelleria/pescheria. Deploy exe su server, test su 3 bilance negozio.
+
+--------------------------------------------------------------------------------
+REPARTO D – MIGRAZIONI EFFETTIVE (ESECUZIONE SU NEGOZI)
+Totale reparto: 21h 00m
+--------------------------------------------------------------------------------
+
+Esecuzione delle migrazioni massiva e serali sui punti vendita: go-live del
+31/05 su 290 bilance / 50 negozi, migrazioni serali post go-live (DB, LineData),
+migrazione massiva LineData su tutti i PV.
+
+  • TK2026060001 | 31/05 | 8h 30m | Daniel Mihai
+    Turno domenicale go-live. Ricostruzione DB per nuova anagrafica Unes (~3h).
+    Migrazione pilota Castiglione, migrazione totale 18:00–21:00, controlli
+    negozi fino alle 22:00.
+
+  • TK2026060015 | 31/05 | 6h 30m | Enea Beheluli
+    Migrazione massiva Borello → Unes: 290 bilance, 50 negozi. Ricostruzione DB
+    per nuovo tracciato Unes, test negozi pilota, migrazione di massa con
+    verifica bilancia per bilancia. Chiusura attività ore 22:00.
+
+  • TK2026060056 | 05/06 | 2h | Enea Beheluli
+    Migrazione serale 21:00–23:00: aggiornamento database e LineData su tutte
+    le bilance Borello. Test post-aggiornamento sui PV.
+
+  • TK2026060057 | 08/06 | 4h | Enea Beheluli
+    Migrazione di massa LineData su tutti i punti vendita: trasferimento file
+    configurazione e riavvio servizio bilancia.
+
+--------------------------------------------------------------------------------
+REPARTO E – ASSISTENZA E STABILIZZAZIONE POST-MIGRAZIONE
+Totale reparto: 5h 15m  (ore effettive revisionate)
+--------------------------------------------------------------------------------
+
+Gestione assistenza telefonica ai punti vendita dopo il go-live, verifiche
+apertura negozi, chiarimenti su PLU e variazioni, diagnostica file Unes.
+
+  • TK2026060002 | 01/06 | 4h 30m | Daniel Mihai
+    Giornata post go-live: chiamate dai PV per chiarimenti su PLU e prodotti
+    mancanti (file Unes 31/05). Remigrazione serale gastronomia/macelleria
+    per bug chiusura serale.
+
+  • TK2026060003 | 02/06 | 30m | Daniel Mihai
+    Verifica telefonica migrazione su PV Moncalieri, Morra, Rosta prima apertura.
+
+  • TK2026060060 | 09/06 | 15m | Daniel Mihai
+    Diagnostica variazioni Villanova: bilancia OK, anomalia campi file Unes.
+
+================================================================================
+PARTE 2 – TABELLA RIEPILOGATIVA ORE PER REPARTO
+================================================================================
+
+  REPARTO                                                          ORE
+  -----------------------------------------------------------------------
+  A – Preparazione database e anagrafica                        26h 29m
+  B – Sviluppo webapp di migrazione massiva                     40h 00m *
+  C – Test e validazione pre-go-live                            10h 54m
+  D – Migrazioni effettive (esecuzione su negozi)               21h 00m
+  E – Assistenza e stabilizzazione post-migrazione               5h 15m *
+  -----------------------------------------------------------------------
+  TOTALE GENERALE                                              103h 38m
+
+  * Ore revisionate rispetto ai ticket originali (vedi premessa)
+
+================================================================================
+PARTE 3 – RIPARTIZIONE PER TECNICO
+================================================================================
+
+  Daniel Mihai:   70h 48m
+  Enea Beheluli:  32h 50m
+  -----------------------------------------------------------------------
+  Totale:        103h 38m
+
+================================================================================
+PARTE 4 – CRONOLOGIA SINTETICA DEL PROGETTO
+================================================================================
+
+  MAGGIO 2026 – FASE PREPARATORIA E SVILUPPO
+  11-15/05  Prep DB e anagrafica (26h 29m) – Excel, script PLU, config bilancia
+  18-29/05  Sviluppo webapp (40h) + test pre-go-live (10h 54m)
+  31/05     GO-LIVE DOMENICA (15h) – 290 bilance / 50 negozi migrati a Unes
+
+  GIUGNO 2026 – FASE POST-MIGRAZIONE
+  01-02/06  Assistenza post go-live e verifiche (5h)
+  05/06     Prep DB + migrazione serale DB/LineData (15h 57m)
+  08-09/06  Migrazione LineData massiva + diagnostica (4h 15m)
+
+================================================================================
+PARTE 5 – RISULTATI CONSEGNATI
+================================================================================
+
+  ✓ Web application migrazione massiva (deploy su server Borello)
+  ✓ Script batch scansione parco bilance e parser anagrafica/PLU
+  ✓ Migrazione completata: 290 bilance / 50 punti vendita (31/05/2026)
+  ✓ Migrazioni serali incrementali (DB, LineData, variazioni)
+  ✓ Assistenza e stabilizzazione post go-live Unes
+
+================================================================================
+PARTE 6 – NOTE PER PREVENTIVO / FATTURAZIONE
+================================================================================
+
+  • Ore da report giornalieri ticket, revisionate a consuntivo effettivo.
+  • Webapp: 40 ore totali (allineate alla stima progetto originale).
+  • Assistenza 01-02/06: 5 ore effettive (ticket sovrastimavano l'impegno reale).
+  • Attività 06/06 firmware/RGI: non inclusa nel presente consuntivo.
+  • Dettaglio ticket originali: allegato borello_migrazione_tickets.txt
+
+================================================================================
+FINE DOCUMENTO
+================================================================================

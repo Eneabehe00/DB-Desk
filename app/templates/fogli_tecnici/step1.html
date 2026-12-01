@@ -30,7 +30,7 @@
         {{ form.hidden_tag() }}
 
         <!-- Sezione Cliente -->
-        <div class="ft-section open" id="sectionCliente">
+        <div class="ft-section ft-section-dropdown open" id="sectionCliente">
             <button type="button" class="ft-section-header" data-toggle-section="sectionCliente">
                 <span class="ft-section-title">
                     <i class="bi bi-person-search"></i>
@@ -148,6 +148,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const suggestionsDiv = document.getElementById('clientSuggestions');
+    const sectionCliente = document.getElementById('sectionCliente');
+    if (suggestionsDiv && suggestionsDiv.parentElement !== document.body) {
+        document.body.appendChild(suggestionsDiv);
+    }
     const modificaClienteWrap = document.getElementById('modificaClienteWrap');
     const modificaClienteLink = document.getElementById('modificaClienteLink');
     const categoriaSelect = document.getElementById('categoria');
@@ -206,13 +210,41 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    function positionSuggestions() {
+        const rect = clienteSearchInput.getBoundingClientRect();
+        const gap = 4;
+        const maxHeight = Math.min(window.innerHeight * 0.5, 360);
+        const spaceBelow = window.innerHeight - rect.bottom - gap - 16;
+        const spaceAbove = rect.top - gap - 16;
+        const openUp = spaceBelow < 160 && spaceAbove > spaceBelow;
+        const width = Math.min(Math.max(rect.width, 220), window.innerWidth - 16);
+        const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+
+        suggestionsDiv.style.left = `${left}px`;
+        suggestionsDiv.style.width = `${width}px`;
+        suggestionsDiv.style.maxHeight = `${Math.max(120, Math.min(maxHeight, openUp ? spaceAbove : spaceBelow))}px`;
+        if (openUp) {
+            suggestionsDiv.style.top = 'auto';
+            suggestionsDiv.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+        } else {
+            suggestionsDiv.style.bottom = 'auto';
+            suggestionsDiv.style.top = `${rect.bottom + gap}px`;
+        }
+    }
+
+    function openSuggestions() {
+        suggestionsDiv.style.display = 'block';
+        sectionCliente?.classList.add('ft-dropdown-open');
+        positionSuggestions();
+    }
+
     function searchClients(query) {
         fetch(`{{ url_for('fogli_tecnici.search_clients') }}?q=${encodeURIComponent(query)}`)
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(clients => showSuggestions(clients))
             .catch(() => {
                 suggestionsDiv.innerHTML = '<div class="ft-suggestion-item text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Errore nella ricerca</div>';
-                suggestionsDiv.style.display = 'block';
+                openSuggestions();
                 setTimeout(hideSuggestions, 3000);
             });
     }
@@ -231,12 +263,16 @@ document.addEventListener('DOMContentLoaded', function() {
             clients.forEach(client => {
                 const item = document.createElement('div');
                 item.className = 'ft-suggestion-item';
-                item.innerHTML = `<strong>${escapeHtml(client.text)}</strong><br><small class="text-muted">${escapeHtml(client.email || 'Nessun indirizzo')}</small>`;
+                item.innerHTML = `<strong>${escapeHtml(client.text)}</strong><br><small class="text-muted">${escapeHtml(client.subtitle || client.email || 'Nessun indirizzo')}</small>`;
                 item.addEventListener('click', () => selectClient(client));
                 suggestionsDiv.appendChild(item);
             });
         }
-        suggestionsDiv.style.display = (clients.length === 0 && query.length < 2) ? 'none' : 'block';
+        if (clients.length === 0 && query.length < 2) {
+            hideSuggestions();
+        } else {
+            openSuggestions();
+        }
     }
 
     function quickCreateClient(name) {
@@ -258,7 +294,10 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(() => { clienteSearchInput.disabled = false; alert('Errore di connessione'); });
     }
 
-    function hideSuggestions() { suggestionsDiv.style.display = 'none'; }
+    function hideSuggestions() {
+        suggestionsDiv.style.display = 'none';
+        sectionCliente?.classList.remove('ft-dropdown-open');
+    }
 
     function selectClient(client) {
         clienteSearchInput.value = client.text;
@@ -300,8 +339,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     document.addEventListener('click', e => {
-        if (!e.target.closest('.client-search-container')) hideSuggestions();
+        if (!e.target.closest('.client-search-container') && !e.target.closest('#clientSuggestions')) {
+            hideSuggestions();
+        }
     });
+    window.addEventListener('resize', () => {
+        if (suggestionsDiv.style.display === 'block') positionSuggestions();
+    });
+    window.addEventListener('scroll', () => {
+        if (suggestionsDiv.style.display === 'block') positionSuggestions();
+    }, true);
 
     if (!dataInput.value) {
         const now = new Date();

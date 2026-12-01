@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket {{ cliente.ragione_sociale }} - DB-Desk{% endblock %}
+{% block page_title %}Ticket di {{ cliente.ragione_sociale }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('clients.view_client', id=cliente.id) }}" class="text-decoration-none small text-muted">
+            <i class="bi bi-arrow-left me-1"></i>Torna all'anagrafica
+        </a>
+        <h4 class="fw-bold mb-0 mt-1">Storico interventi — {{ cliente.ragione_sociale }}</h4>
+    </div>
+    <a href="{{ url_for('tickets.new_ticket') }}?cliente={{ cliente.id }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Nuovo ticket
+    </a>
+</div>
+
+<div class="card">
+    {% if tickets.items %}
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Numero</th>
+                    <th>Titolo</th>
+                    <th>Stato</th>
+                    <th>Apertura</th>
+                    <th>Lavorazione</th>
+                    <th>Chiusura</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets.items %}
+                <tr class="clickable-row" onclick="window.location.href='{{ url_for('tickets.view_ticket', id=ticket.id) }}'">
+                    <td><strong>{{ ticket.numero_ticket }}</strong></td>
+                    <td>{{ ticket.titolo[:70] }}{% if ticket.titolo|length > 70 %}...{% endif %}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if ticket.stato == 'Risolto' else 'warning' if ticket.stato == 'In Lavorazione' else 'danger' if ticket.stato == 'Aperto' else 'secondary' }}">
+                            {{ ticket.stato }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}
+                    </td>
+                    <td>
+                        {% if ticket.ora_inizio_lavoro %}
+                            {{ ticket.ora_inizio_lavoro.strftime('%d/%m/%Y %H:%M') }}
+                            {% if ticket.ora_fine_lavoro %}
+                                <div class="small text-muted">Fine {{ ticket.ora_fine_lavoro.strftime('%H:%M') }}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ ticket.closed_at.strftime('%d/%m/%Y %H:%M') if ticket.closed_at else '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if tickets.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if tickets.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('clients.client_tickets', id=cliente.id, page=tickets.prev_num) }}">‹</a>
+                </li>
+                {% endif %}
+                {% for page_num in tickets.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {{ 'active' if page_num == tickets.page else '' }}">
+                            <a class="page-link" href="{{ url_for('clients.client_tickets', id=cliente.id, page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if tickets.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('clients.client_tickets', id=cliente.id, page=tickets.next_num) }}">›</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card-body text-center text-muted py-5">
+        Nessun ticket per questo punto vendita.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

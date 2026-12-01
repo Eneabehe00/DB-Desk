@@ -10,12 +10,12 @@ class TicketSubtask(db.Model):
     title = db.Column(db.String(200), nullable=False)
     is_done = db.Column(db.Boolean, default=False, nullable=False)
     position = db.Column(db.Integer, default=0, index=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
     completed_at = db.Column(db.DateTime)
 
     def mark_done(self):
         self.is_done = True
-        self.completed_at = datetime.utcnow()
+        self.completed_at = datetime.now()
 
     def mark_undone(self):
         self.is_done = False

@@ -60,103 +60,93 @@
     <!-- Navigation tabs -->
     {% include 'magazzino/_nav_tabs.html' %}
 
-    <!-- Filtri Modern -->
-    <div class="filter-section-modern">
-        <div class="filter-header">
-            <h5>
-                <i class="bi bi-funnel"></i>
-                Filtri e Ricerca
-            </h5>
-            <div class="filter-action-buttons">
-                <a href="{{ url_for('magazzino.nuovo_ricambio') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i>
-                    Nuovo Ricambio
-                </a>
-            </div>
-        </div>
-        
-        <div class="filter-search-row">
-            <div class="filter-search-input">
-                <input type="text" id="search-input" class="form-control" placeholder="Cerca per codice o descrizione..." value="{{ request.args.get('search', '') }}">
-            </div>
-            <button type="button" class="btn-toggle-filters" id="toggleFiltersMag">
-                <i class="bi bi-sliders"></i>
-                <span>Filtri</span>
-                <span class="filters-count-badge" id="filtersCountMag" style="display: none;">0</span>
-            </button>
-        </div>
-        
-        <div class="filter-advanced-section" id="advancedFiltersMag">
-            <div class="filter-advanced-grid">
-                <div class="filter-field">
-                    <label for="filtro-stato" class="form-label">Stato</label>
-                    <select id="filtro-stato" class="form-select filter-select-mag">
-                        <option value="">Tutti</option>
-                        <option value="disponibili" {{ 'selected' if request.args.get('filtro_stato') == 'disponibili' }}>Solo Disponibili</option>
-                        <option value="prenotati" {{ 'selected' if request.args.get('filtro_stato') == 'prenotati' }}>Con Prenotazioni</option>
-                        <option value="sotto_scorta" {{ 'selected' if request.args.get('filtro_stato') == 'sotto_scorta' }}>Sotto Scorta</option>
-                        <option value="esauriti" {{ 'selected' if request.args.get('filtro_stato') == 'esauriti' }}>Esauriti</option>
-                    </select>
-                </div>
-                
-                <div class="filter-field">
-                    <label for="ubicazione-input" class="form-label">Ubicazione</label>
-                    <input type="text" id="ubicazione-input" class="form-control filter-input-mag" placeholder="Ubicazione..." value="{{ request.args.get('ubicazione', '') }}">
-                </div>
-                
-                <div class="filter-field">
-                    <label for="fornitore-input" class="form-label">Fornitore</label>
-                    <input type="text" id="fornitore-input" class="form-control filter-input-mag" placeholder="Fornitore..." value="{{ request.args.get('fornitore', '') }}">
-                </div>
-            </div>
-            
-            <div class="filter-actions">
-                <button type="button" id="clear-filters" class="btn-reset-filters">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Reset Filtri
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lista ricambi -->
+    <!-- Lista ricambi con filtri integrati -->
     <div class="card">
-        <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
+        <!-- Toolbar con azioni -->
+        <div class="filters-toolbar">
+            <div>
+                <h5 class="mb-0" style="font-size: 1.125rem; font-weight: 600; color: #1e293b;">
                     Lista Ricambi
                     <span id="results-count" class="badge bg-secondary"></span>
                 </h5>
-                <div class="d-flex gap-2 align-items-center">
-                    <div class="btn-group btn-group-sm me-2">
-                        <button type="button" class="btn btn-outline-secondary" id="export-results" title="Esporta CSV">
-                            <i class="bi bi-download"></i>
-                        </button>
-                        <a href="{{ url_for('magazzino.reports') }}" class="btn btn-outline-secondary" title="Report">
-                            <i class="bi bi-graph-up"></i>
-                        </a>
+            </div>
+            <div class="filters-toolbar-actions">
+                <a href="{{ url_for('magazzino.nuovo_ricambio') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    <span class="d-none d-sm-inline ms-1">Nuovo</span>
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="export-results">
+                    <i class="bi bi-download"></i>
+                    <span class="d-none d-sm-inline ms-1">Esporta</span>
+                </button>
+                <a href="{{ url_for('magazzino.reports') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="d-none d-sm-inline ms-1">Report</span>
+                </a>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-sort-down"></i>
+                    </button>
+                    <ul class="dropdown-menu shadow">
+                        <li><a class="dropdown-item" href="#" onclick="changeSort('codice', 'asc'); return false;">Codice A-Z</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeSort('codice', 'desc'); return false;">Codice Z-A</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeSort('quantita', 'desc'); return false;">Quantità ↓</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeSort('quantita', 'asc'); return false;">Quantità ↑</a></li>
+                    </ul>
+                </div>
+                <div class="btn-group btn-group-sm">
+                    <input type="radio" class="btn-check" name="view" id="table-view" checked>
+                    <label class="btn btn-outline-secondary" for="table-view">
+                        <i class="bi bi-table"></i>
+                    </label>
+                    <input type="radio" class="btn-check" name="view" id="card-view">
+                    <label class="btn btn-outline-secondary" for="card-view">
+                        <i class="bi bi-grid"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Barra ricerca e filtri -->
+        <div class="filters-search-bar">
+            <div class="filters-search-wrapper">
+                <div class="filters-search-input">
+                    <input type="text" id="search-input" class="form-control" placeholder="Cerca ricambi..." value="{{ request.args.get('search', '') }}">
+                </div>
+                <button type="button" class="btn-toggle-filters" id="toggleFiltersMag">
+                    <i class="bi bi-sliders"></i>
+                    <span>Filtri</span>
+                    <span class="filters-count-badge" id="filtersCountMag" style="display: none;">0</span>
+                </button>
+            </div>
+            
+            <!-- Filtri avanzati -->
+            <div class="filters-advanced" id="advancedFiltersMag">
+                <div class="filters-grid">
+                    <div class="filter-item">
+                        <label for="filtro-stato" class="form-label">Stato</label>
+                        <select id="filtro-stato" class="form-select filter-select-mag">
+                            <option value="">Tutti</option>
+                            <option value="disponibili" {{ 'selected' if request.args.get('filtro_stato') == 'disponibili' }}>Solo Disponibili</option>
+                            <option value="prenotati" {{ 'selected' if request.args.get('filtro_stato') == 'prenotati' }}>Con Prenotazioni</option>
+                            <option value="sotto_scorta" {{ 'selected' if request.args.get('filtro_stato') == 'sotto_scorta' }}>Sotto Scorta</option>
+                            <option value="esauriti" {{ 'selected' if request.args.get('filtro_stato') == 'esauriti' }}>Esauriti</option>
+                        </select>
                     </div>
-                    <div class="dropdown me-2">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            Ordina
-                        </button>
-                        <ul class="dropdown-menu shadow">
-                            <li><a class="dropdown-item" href="#" onclick="changeSort('codice', 'asc'); return false;">Codice A-Z</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="changeSort('codice', 'desc'); return false;">Codice Z-A</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="changeSort('quantita', 'desc'); return false;">Quantità decrescente</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="changeSort('quantita', 'asc'); return false;">Quantità crescente</a></li>
-                        </ul>
+                    <div class="filter-item">
+                        <label for="ubicazione-input" class="form-label">Ubicazione</label>
+                        <input type="text" id="ubicazione-input" class="form-control filter-input-mag" placeholder="Ubicazione..." value="{{ request.args.get('ubicazione', '') }}">
                     </div>
-                    <div class="btn-group btn-group-sm" role="group">
-                        <input type="radio" class="btn-check" name="view" id="table-view" checked>
-                        <label class="btn btn-outline-secondary" for="table-view">
-                            <i class="bi bi-table"></i>
-                        </label>
-                        <input type="radio" class="btn-check" name="view" id="card-view">
-                        <label class="btn btn-outline-secondary" for="card-view">
-                            <i class="bi bi-grid"></i>
-                        </label>
+                    <div class="filter-item">
+                        <label for="fornitore-input" class="form-label">Fornitore</label>
+                        <input type="text" id="fornitore-input" class="form-control filter-input-mag" placeholder="Fornitore..." value="{{ request.args.get('fornitore', '') }}">
                     </div>
+                </div>
+                <div class="filters-actions">
+                    <button type="button" id="clear-filters" class="btn-reset-filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </button>
                 </div>
             </div>
         </div>

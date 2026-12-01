@@ -35,9 +35,9 @@ class Ticket(db.Model):
     assigned_to_id = db.Column(db.Integer, db.ForeignKey('users.id'), index=True)  # Utente assegnato (opzionale)
     department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=False, index=True)
     
-    # Timestamp
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Timestamp (ora locale del server)
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
     due_date = db.Column(db.DateTime)  # Scadenza
     ora_inizio_lavoro = db.Column(db.DateTime)  # Ora inizio intervento/attivita
     ora_fine_lavoro = db.Column(db.DateTime)  # Ora fine intervento/attivita
@@ -126,7 +126,7 @@ class Ticket(db.Model):
         if self.stato == 'Chiuso' and self.closed_at:
             delta = self.closed_at - self.created_at
         else:
-            delta = datetime.utcnow() - self.created_at
+            delta = datetime.now() - self.created_at
         return delta.days
     
     @property
@@ -134,14 +134,14 @@ class Ticket(db.Model):
         """Verifica se il ticket è scaduto"""
         if not self.due_date or self.stato in ['Risolto', 'Chiuso']:
             return False
-        return datetime.utcnow() > self.due_date
+        return datetime.now() > self.due_date
     
     @property
     def giorni_alla_scadenza(self):
         """Calcola i giorni alla scadenza"""
         if not self.due_date:
             return None
-        delta = self.due_date - datetime.utcnow()
+        delta = self.due_date - datetime.now()
         return delta.days
     
     @property
@@ -158,12 +158,21 @@ class Ticket(db.Model):
         else:
             self.tags = None
     
+    def sync_work_timestamps(self):
+        """Compila automaticamente orari di lavorazione e chiusura se mancanti."""
+        now = datetime.now()
+        if self.stato == 'In Lavorazione' and not self.ora_inizio_lavoro:
+            self.ora_inizio_lavoro = now
+        if self.stato in ('Risolto', 'Chiuso') and not self.ora_fine_lavoro:
+            self.ora_fine_lavoro = now
+
     def chiudi_ticket(self):
         """Chiude il ticket e sottrae automaticamente i ricambi necessari"""
         self.stato = 'Chiuso'
-        self.closed_at = datetime.utcnow()
+        self.closed_at = datetime.now()
         if not self.resolved_at:
             self.resolved_at = self.closed_at
+        self.sync_work_timestamps()
         
         # Sottrai automaticamente i ricambi necessari
         self._sottrai_ricambi_automaticamente()
@@ -171,7 +180,8 @@ class Ticket(db.Model):
     def risolvi_ticket(self):
         """Risolve il ticket"""
         self.stato = 'Risolto'
-        self.resolved_at = datetime.utcnow()
+        self.resolved_at = datetime.now()
+        self.sync_work_timestamps()
     
     def riapri_ticket(self):
         """Riapre un ticket chiuso"""

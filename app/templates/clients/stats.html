@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Statistiche Clienti - DB-Desk{% endblock %}
+{% block page_title %}Statistiche Clienti{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Analisi anagrafica</h4>
+    <a href="{{ url_for('clients.list_clients') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Torna alla lista
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Clienti totali</div>
+                <div class="fs-3 fw-bold">{{ total_clienti }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Attivi</div>
+                <div class="fs-3 fw-bold text-success">{{ clienti_attivi }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Inattivi</div>
+                <div class="fs-3 fw-bold text-secondary">{{ clienti_inattivi }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white"><strong>Per provincia</strong></div>
+            <div class="card-body">
+                {% for row in clienti_per_provincia %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ row.provincia }}</span>
+                    <span class="fw-bold">{{ row.count }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Nessun dato.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white"><strong>Per settore</strong></div>
+            <div class="card-body">
+                {% for row in clienti_per_settore %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ row.settore }}</span>
+                    <span class="fw-bold">{{ row.count }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Nessun dato.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white"><strong>Top clienti per ticket</strong></div>
+            <div class="card-body">
+                {% for row in top_clienti %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ row.ragione_sociale }}</span>
+                    <span class="fw-bold">{{ row.ticket_count }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Nessun dato.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

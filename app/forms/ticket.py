@@ -43,7 +43,8 @@ class TicketForm(FlaskForm):
     ])
     
     cliente = SelectField('Cliente', choices=[], coerce=safe_int_or_none,
-        validators=[DataRequired(message='Seleziona un cliente')])
+        validators=[DataRequired(message='Seleziona un cliente')],
+        validate_choice=False)
     
     # Campo alternativo per ricerca cliente
     cliente_search = StringField('Cerca Cliente', validators=[Optional()])
@@ -84,7 +85,7 @@ class TicketForm(FlaskForm):
     
     tempo_stimato = IntegerField('Tempo Stimato (minuti)', validators=[Optional()])
     
-    note_interne = TextAreaField('Note Interne', validators=[Optional()])
+    note_interne = TextAreaField('Risoluzione della problematica', validators=[Optional()])
     criticita_rilevate = TextAreaField('Criticita Rilevate', validators=[Optional()])
     attivita_non_concluse = TextAreaField('Attivita Non Concluse', validators=[Optional()])
     data_ora_intervento_stimato = DateTimeField('Data/Ora Intervento Stimato', validators=[Optional()], format='%Y-%m-%dT%H:%M')

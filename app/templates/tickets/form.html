@@ -27,6 +27,15 @@
         overflow: hidden;
     }
 
+    .form-card-with-dropdown {
+        overflow: visible;
+    }
+
+    .form-card-with-dropdown .form-card-header {
+        border-top-left-radius: var(--border-radius);
+        border-top-right-radius: var(--border-radius);
+    }
+
     .form-card-header {
         padding: 1.25rem 1.5rem;
         background: #f8fafc;
@@ -126,8 +135,9 @@
         border-radius: 10px;
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         z-index: 1000;
-        max-height: 250px;
+        max-height: 320px;
         overflow-y: auto;
+        padding: 0.25rem 0;
     }
 
     .cliente-item {
@@ -137,7 +147,10 @@
         border-bottom: 1px solid #f1f5f9;
     }
 
-    .cliente-item:last-child { border-bottom: none; }
+    .cliente-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0.9rem;
+    }
     .cliente-item:hover { background: #f8fafc; }
 
     /* Machine Selector */
@@ -454,11 +467,34 @@
     }
 
     .tag-badge i { cursor: pointer; }
+
+    .datetime-now-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 46px;
+        padding: 0 0.75rem;
+        color: #475569;
+        border-color: #d1d5db;
+    }
+
+    .datetime-now-btn:hover {
+        color: var(--accent-color);
+        border-color: var(--accent-color);
+        background: #eff6ff;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid form-content-wrapper">
+    <div id="draft-banner" class="alert alert-info d-none align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <i class="bi bi-journal-check me-1"></i>
+            <span id="draft-banner-text">Bozza ripristinata.</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="draft-discard-btn">Scarta bozza</button>
+    </div>
     <form method="POST" enctype="multipart/form-data" id="ticketForm">
         {{ form.hidden_tag() }}
         
@@ -478,16 +514,22 @@
                             {% for error in form.titolo.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
                         </div>
 
-                        <div class="mb-0">
+                        <div class="mb-4">
                             <label class="form-label fw-bold">Descrizione Dettagliata</label>
                             {{ form.descrizione(class="form-control" + (" is-invalid" if form.descrizione.errors else ""), rows="6", placeholder="Fornisci quanti più dettagli possibili...", id="descrizione") }}
                             {% for error in form.descrizione.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label fw-bold">Risoluzione della problematica</label>
+                            {{ form.note_interne(class="form-control" + (" is-invalid" if form.note_interne.errors else ""), rows="4", placeholder="Descrivi come è stata risolta la problematica...", id="note_interne") }}
+                            {% for error in form.note_interne.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
                         </div>
                     </div>
                 </div>
 
                 <!-- 2. Client & Machines -->
-                <div class="form-card">
+                <div class="form-card form-card-with-dropdown">
                     <div class="form-card-header">
                         <i class="bi bi-person-badge"></i>
                         <h5>Cliente e Macchine</h5>
@@ -495,13 +537,22 @@
                     <div class="form-card-body">
                         <div class="mb-4">
                             <label class="form-label fw-bold">Seleziona Cliente</label>
+                            {% set selected_cliente = selected_cliente|default(none) %}
                             <div class="client-search-wrapper">
                                 <i class="bi bi-search client-search-icon"></i>
-                                <input type="text" id="cliente-search" class="form-control client-search-input {{ 'is-invalid' if form.cliente.errors else '' }}" placeholder="Cerca per ragione sociale o codice..." autocomplete="off">
-                                <input type="hidden" id="cliente-id" name="cliente" value="{{ form.cliente.data.id if form.cliente.data else '' }}">
+                                <input type="text" id="cliente-search" class="form-control client-search-input {{ 'is-invalid' if form.cliente.errors else '' }}" placeholder="Cerca per nome, telefono, P.IVA, codice o città..." autocomplete="off" value="{{ selected_cliente.ragione_sociale if selected_cliente else '' }}">
+                                <input type="hidden" id="cliente-id" name="cliente" value="{{ selected_cliente.id if selected_cliente else '' }}">
                                 <div id="cliente-dropdown" class="cliente-dropdown" style="display: none;"></div>
                             </div>
                             {% for error in form.cliente.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            {% if not ticket %}
+                            <div id="open-tickets-alert" class="alert alert-warning mt-3 mb-0" style="display: none;">
+                                <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Cliente con ticket aperti</div>
+                                <div id="open-tickets-alert-text" class="small"></div>
+                                <ul id="open-tickets-alert-list" class="small mb-0 mt-2 ps-3"></ul>
+                            </div>
+                            <input type="hidden" name="confirm_open_tickets" id="confirm-open-tickets" value="">
+                            {% endif %}
                         </div>
 
                         <div id="machines-section" style="display: none;" class="mb-4">
@@ -592,8 +643,10 @@
                         <div class="mb-0">
                             <div class="upload-zone p-4 text-center border border-2 border-dashed rounded-3 bg-light">
                                 <i class="bi bi-cloud-arrow-up fs-1 text-secondary"></i>
-                                <p class="mb-2 mt-2">Trascina qui i file o clicca per selezionarli</p>
-                                <input type="file" name="file" class="form-control" id="attachment-input">
+                                <p class="mb-2 mt-2">Trascina qui file o foto, oppure clicca per selezionarli</p>
+                                <input type="file" name="file" class="form-control" id="attachment-input" multiple accept="image/*,.pdf,.txt,.md,.zip,.webp">
+                                <div class="form-text mt-2">Puoi caricare più file. Le immagini vengono compresse in WebP.</div>
+                                <ul id="attachment-preview" class="list-unstyled small text-start mt-3 mb-0 d-none"></ul>
                             </div>
                         </div>
                     </div>
@@ -655,13 +708,23 @@
                             </div>
 
                             <div class="mb-4">
-                                <label class="form-label fw-bold">Ora Inizio Ticket</label>
-                                {{ form.ora_inizio_lavoro(class="form-control", type="datetime-local") }}
+                                <label class="form-label fw-bold">Inizio lavorazione</label>
+                                <div class="input-group">
+                                    {{ form.ora_inizio_lavoro(class="form-control", type="datetime-local", id="ora_inizio_lavoro") }}
+                                    <button type="button" class="btn btn-outline-secondary datetime-now-btn" onclick="setDateTimeNow('ora_inizio_lavoro')" aria-label="Imposta data e ora attuali">
+                                        <i class="bi bi-clock"></i>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="mb-4">
-                                <label class="form-label fw-bold">Ora Fine Ticket</label>
-                                {{ form.ora_fine_lavoro(class="form-control", type="datetime-local") }}
+                                <label class="form-label fw-bold">Fine lavorazione</label>
+                                <div class="input-group">
+                                    {{ form.ora_fine_lavoro(class="form-control", type="datetime-local", id="ora_fine_lavoro") }}
+                                    <button type="button" class="btn btn-outline-secondary datetime-now-btn" onclick="setDateTimeNow('ora_fine_lavoro')" aria-label="Imposta data e ora attuali">
+                                        <i class="bi bi-clock"></i>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="mb-0">
@@ -687,10 +750,6 @@
                             </div>
 
                             <div class="mb-0">
-                                <label class="form-label fw-bold">Note Interne</label>
-                                {{ form.note_interne(class="form-control", rows="3", placeholder="Note visibili solo al team...") }}
-                            </div>
-                            <div class="mt-3">
                                 <label class="form-label fw-bold">Criticita Rilevate</label>
                                 {{ form.criticita_rilevate(class="form-control", rows="3", placeholder="Eventuali criticita riscontrate sul ticket...") }}
                             </div>
@@ -719,8 +778,9 @@
                 <i class="bi bi-x-lg"></i>
             </a>
             
-            <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-primary px-4" onclick="saveDraft()">
+            <div class="d-flex align-items-center gap-2">
+                <span id="draft-status" class="small text-muted d-none d-md-inline"></span>
+                <button type="button" class="btn btn-outline-primary px-4" onclick="saveDraft(true)">
                     <i class="bi bi-save me-1"></i> <span class="d-none d-sm-inline">Salva Bozza</span>
                 </button>
                 <button type="submit" class="btn btn-primary btn-lg px-5">
@@ -730,6 +790,29 @@
         </div>
     </form>
 </div>
+
+{% if not ticket %}
+<div class="modal fade" id="openTicketsModal" tabindex="-1" aria-labelledby="openTicketsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold" id="openTicketsModalLabel">Ticket già aperti</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body px-4">
+                <p class="mb-3" id="openTicketsModalText">Questo cliente ha già dei ticket aperti.</p>
+                <ul id="openTicketsModalList" class="list-group list-group-flush mb-0"></ul>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annulla</button>
+                <button type="button" class="btn btn-warning rounded-pill px-4" id="openTicketsModalConfirm">
+                    Crea comunque
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
@@ -740,12 +823,20 @@
     let selectedMachines = new Set();
     let selectedSubstitutiveMachines = new Set();
 
+    const isNewTicket = {{ 'true' if not ticket else 'false' }};
+    const openTicketsApiUrl = {{ url_for('tickets.get_client_open_tickets', cliente_id=0) | tojson }};
+    let openTicketsConfirmed = false;
+    let cachedOpenTickets = { count: 0, tickets: [] };
+
     // Init
     document.addEventListener('DOMContentLoaded', () => {
         renderRicambi();
         renderSelectedRicambi();
         setupClientAutocomplete();
         initializeTipoOperazioneHandlers();
+        if (isNewTicket) {
+            setupOpenTicketsGuard();
+        }
         
         // Restore from draft if available
         checkDraft();
@@ -758,6 +849,11 @@
         const dropdown = document.getElementById('cliente-dropdown');
         let timeout;
 
+        if (hiddenInput.value) {
+            document.getElementById('machines-section').style.display = 'block';
+            loadMachines(hiddenInput.value);
+        }
+
         input.addEventListener('input', () => {
             const query = input.value.trim();
             clearTimeout(timeout);
@@ -767,19 +863,36 @@
                 fetch(`{{ url_for('tickets.search_clients') }}?q=${encodeURIComponent(query)}`)
                     .then(res => res.json())
                     .then(data => {
-                        dropdown.innerHTML = data.map(c => `
-                            <div class="cliente-item" onclick="selectClient(${c.id}, '${c.text.replace(/'/g, "\\'")}')">
-                                <div class="fw-bold">${c.text}</div>
-                                <div class="small text-muted">${c.subtitle}</div>
-                            </div>
-                        `).join('') || '<div class="p-3 text-muted">Nessun risultato</div>';
+                        dropdown.innerHTML = '';
+                        if (!data.length) {
+                            const empty = document.createElement('div');
+                            empty.className = 'p-3 text-muted';
+                            empty.textContent = 'Nessun risultato';
+                            dropdown.appendChild(empty);
+                            dropdown.style.display = 'block';
+                            return;
+                        }
+                        data.forEach(c => {
+                            const item = document.createElement('div');
+                            item.className = 'cliente-item';
+                            const title = document.createElement('div');
+                            title.className = 'fw-bold';
+                            title.textContent = c.text;
+                            const subtitle = document.createElement('div');
+                            subtitle.className = 'small text-muted';
+                            subtitle.textContent = c.subtitle || '';
+                            item.appendChild(title);
+                            item.appendChild(subtitle);
+                            item.addEventListener('click', () => selectClient(c.id, c.text));
+                            dropdown.appendChild(item);
+                        });
                         dropdown.style.display = 'block';
                     });
             }, 300);
         });
 
         document.addEventListener('click', (e) => {
-            if (!input.contains(e.target)) dropdown.style.display = 'none';
+            if (!input.contains(e.target) && !dropdown.contains(e.target)) dropdown.style.display = 'none';
         });
     }
 
@@ -789,6 +902,141 @@
         document.getElementById('cliente-dropdown').style.display = 'none';
         document.getElementById('machines-section').style.display = 'block';
         loadMachines(id);
+        if (isNewTicket) {
+            openTicketsConfirmed = false;
+            const confirmField = document.getElementById('confirm-open-tickets');
+            if (confirmField) confirmField.value = '';
+            checkClientOpenTickets(id);
+        }
+        scheduleAutoSave();
+    }
+
+    function fetchClientOpenTickets(clientId) {
+        return fetch(openTicketsApiUrl.replace(/\/0$/, `/${clientId}`))
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    return { count: 0, tickets: [] };
+                }
+                return { count: data.count || 0, tickets: data.tickets || [], clientId: String(clientId) };
+            })
+            .catch(() => ({ count: 0, tickets: [] }));
+    }
+
+    function renderOpenTicketItems(listEl, tickets, asLinks) {
+        listEl.innerHTML = '';
+        tickets.forEach(ticket => {
+            const item = document.createElement(asLinks ? 'li' : 'div');
+            if (asLinks) {
+                const link = document.createElement('a');
+                link.href = ticket.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'text-decoration-none';
+                link.textContent = `${ticket.numero_ticket} — ${ticket.titolo}`;
+                const stato = document.createElement('span');
+                stato.className = 'text-muted';
+                stato.textContent = ` (${ticket.stato})`;
+                item.appendChild(link);
+                item.appendChild(stato);
+            } else {
+                item.className = 'list-group-item px-0';
+                const link = document.createElement('a');
+                link.href = ticket.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'fw-medium text-decoration-none';
+                link.textContent = `${ticket.numero_ticket} — ${ticket.titolo}`;
+                const stato = document.createElement('div');
+                stato.className = 'small text-muted';
+                stato.textContent = ticket.stato;
+                item.appendChild(link);
+                item.appendChild(stato);
+            }
+            listEl.appendChild(item);
+        });
+    }
+
+    function updateOpenTicketsAlert(data) {
+        const alertEl = document.getElementById('open-tickets-alert');
+        if (!alertEl) return;
+        cachedOpenTickets = data;
+        if (!data.count) {
+            alertEl.style.display = 'none';
+            return;
+        }
+        const label = data.count === 1 ? 'ticket aperto' : 'ticket aperti';
+        document.getElementById('open-tickets-alert-text').textContent =
+            `Questo cliente ha già ${data.count} ${label}. Puoi creare comunque un nuovo ticket dopo la conferma.`;
+        renderOpenTicketItems(document.getElementById('open-tickets-alert-list'), data.tickets, true);
+        alertEl.style.display = 'block';
+    }
+
+    function showOpenTicketsModal(data) {
+        const textEl = document.getElementById('openTicketsModalText');
+        const listEl = document.getElementById('openTicketsModalList');
+        const label = data.count === 1 ? 'ticket aperto' : 'ticket aperti';
+        textEl.textContent = `Questo cliente ha già ${data.count} ${label}. Vuoi creare comunque un nuovo ticket?`;
+        renderOpenTicketItems(listEl, data.tickets, false);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('openTicketsModal')).show();
+    }
+
+    function submitNewTicketConfirmed() {
+        openTicketsConfirmed = true;
+        const confirmField = document.getElementById('confirm-open-tickets');
+        if (confirmField) confirmField.value = '1';
+        const form = document.getElementById('ticketForm');
+        HTMLFormElement.prototype.requestSubmit.call(form);
+    }
+
+    function checkClientOpenTickets(clientId) {
+        if (!clientId) {
+            updateOpenTicketsAlert({ count: 0, tickets: [] });
+            return Promise.resolve({ count: 0, tickets: [] });
+        }
+        return fetchClientOpenTickets(clientId).then(data => {
+            updateOpenTicketsAlert(data);
+            return data;
+        });
+    }
+
+    function setupOpenTicketsGuard() {
+        const form = document.getElementById('ticketForm');
+        const confirmBtn = document.getElementById('openTicketsModalConfirm');
+        const clienteId = document.getElementById('cliente-id')?.value;
+        const pendingTickets = {{ pending_open_tickets | default([]) | tojson }};
+        const pendingCount = {{ open_tickets_count | default(0) | int }};
+
+        if (clienteId) {
+            checkClientOpenTickets(clienteId);
+        }
+
+        if (pendingCount > 0) {
+            cachedOpenTickets = { count: pendingCount, tickets: pendingTickets };
+            updateOpenTicketsAlert(cachedOpenTickets);
+            showOpenTicketsModal(cachedOpenTickets);
+        }
+
+        form.addEventListener('submit', function(event) {
+            if (openTicketsConfirmed) return;
+            const selectedClientId = document.getElementById('cliente-id')?.value;
+            if (!selectedClientId) return;
+
+            event.preventDefault();
+            checkClientOpenTickets(selectedClientId).then(data => {
+                if (!data.count) {
+                    submitNewTicketConfirmed();
+                    return;
+                }
+                showOpenTicketsModal(data);
+            });
+        });
+
+        confirmBtn?.addEventListener('click', function() {
+            const modalEl = document.getElementById('openTicketsModal');
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+            submitNewTicketConfirmed();
+        });
     }
 
     // 2. Machine Loading & Rendering
@@ -839,6 +1087,7 @@
             select.appendChild(opt);
         });
         document.getElementById('selected-machines-badge').textContent = `${selectedMachines.size} selezionate`;
+        scheduleAutoSave();
     }
 
     // 3. Spare Parts Improved JS
@@ -933,6 +1182,7 @@
         renderRicambi();
         renderSelectedRicambi();
         updateHiddenRicambiFields();
+        scheduleAutoSave();
     }
 
     function updateRicambioQty(id, qty) {
@@ -941,6 +1191,7 @@
         selectedRicambi.set(id, n);
         renderSelectedRicambi();
         updateHiddenRicambiFields();
+        scheduleAutoSave();
     }
 
     function clearRicambi() {
@@ -948,6 +1199,7 @@
         renderRicambi();
         renderSelectedRicambi();
         updateHiddenRicambiFields();
+        scheduleAutoSave();
     }
 
     function updateHiddenRicambiFields() {
@@ -1025,22 +1277,234 @@
     }
 
     // 5. Utility Functions
-    function saveDraft() {
-        const formData = new FormData(document.getElementById('ticketForm'));
-        const data = Object.fromEntries(formData.entries());
-        localStorage.setItem('ticket_draft_new', JSON.stringify({ ...data, timestamp: Date.now() }));
-        showToast('Bozza salvata localmente.');
+    function setDateTimeNow(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        input.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    const DRAFT_KEY = {{ ('ticket_draft_' ~ (ticket.id if ticket else 'new')) | tojson }};
+    const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    const DRAFT_SKIP_FIELDS = new Set(['csrf_token', 'file', 'confirm_open_tickets', 'macchine', 'macchine_sostitutive', 'ricambi_necessari']);
+    let draftSaveTimer = null;
+    let skipNextAutoSave = false;
+
+    function getDraft() {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        try {
+            const draft = JSON.parse(raw);
+            if (!draft || !draft.timestamp || (Date.now() - draft.timestamp) > DRAFT_MAX_AGE_MS) {
+                localStorage.removeItem(DRAFT_KEY);
+                return null;
+            }
+            return draft;
+        } catch (err) {
+            localStorage.removeItem(DRAFT_KEY);
+            return null;
+        }
+    }
+
+    function collectDraftData() {
+        const form = document.getElementById('ticketForm');
+        const fields = {};
+        new FormData(form).forEach((value, name) => {
+            if (DRAFT_SKIP_FIELDS.has(name) || name.startsWith('ricambio_quantity_')) return;
+            fields[name] = value;
+        });
+
+        const ricambi = {};
+        selectedRicambi.forEach((qty, id) => {
+            ricambi[id] = qty;
+        });
+
+        return {
+            timestamp: Date.now(),
+            fields,
+            cliente_nome: document.getElementById('cliente-search')?.value || '',
+            macchine: Array.from(selectedMachines),
+            macchine_sostitutive: Array.from(selectedSubstitutiveMachines),
+            ricambi
+        };
+    }
+
+    function updateDraftStatus(timestamp) {
+        const status = document.getElementById('draft-status');
+        if (!status) return;
+        const when = new Date(timestamp || Date.now()).toLocaleTimeString('it-IT', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        status.textContent = `Bozza salvata alle ${when}`;
+        status.classList.remove('d-none');
+    }
+
+    function saveDraft(showNotice) {
+        const data = collectDraftData();
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        updateDraftStatus(data.timestamp);
+        if (showNotice) {
+            showToast('Bozza salvata su questo dispositivo.', 'success');
+        }
+    }
+
+    function scheduleAutoSave() {
+        if (skipNextAutoSave) {
+            skipNextAutoSave = false;
+            return;
+        }
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(() => saveDraft(false), 600);
+    }
+
+    function hideDraftBanner() {
+        const banner = document.getElementById('draft-banner');
+        if (!banner) return;
+        banner.classList.add('d-none');
+        banner.classList.remove('d-flex');
+    }
+
+    function discardDraft() {
+        localStorage.removeItem(DRAFT_KEY);
+        hideDraftBanner();
+    }
+
+    function setNamedFieldValue(name, value) {
+        const fields = document.querySelectorAll(`[name="${name}"]`);
+        if (!fields.length) return;
+        fields.forEach(field => {
+            if (field.type === 'radio') {
+                field.checked = field.value === value;
+            } else if (field.type === 'checkbox') {
+                field.checked = Boolean(value);
+            } else if (field.tagName !== 'SELECT' || !field.multiple) {
+                field.value = value ?? '';
+            }
+        });
+    }
+
+    function restoreDraft(draft) {
+        if (!draft) return;
+
+        Object.entries(draft.fields || {}).forEach(([name, value]) => {
+            setNamedFieldValue(name, value);
+        });
+
+        const clienteSearch = document.getElementById('cliente-search');
+        const clienteId = document.getElementById('cliente-id');
+        if (clienteSearch) clienteSearch.value = draft.cliente_nome || '';
+
+        selectedMachines = new Set((draft.macchine || []).map(Number).filter(Boolean));
+        selectedSubstitutiveMachines = new Set((draft.macchine_sostitutive || []).map(Number).filter(Boolean));
+        selectedRicambi = new Map(
+            Object.entries(draft.ricambi || {}).map(([id, qty]) => [Number(id), Number(qty) || 1])
+        );
+
+        const machinesSection = document.getElementById('machines-section');
+        if (clienteId?.value) {
+            if (machinesSection) machinesSection.style.display = 'block';
+            loadMachines(clienteId.value);
+            if (isNewTicket) checkClientOpenTickets(clienteId.value);
+        }
+        updateHiddenMachineSelect();
+
+        const tipoSelect = document.getElementById('tipo-operazione-select');
+        if (tipoSelect) {
+            tipoSelect.dispatchEvent(new Event('change'));
+        }
+
+        skipNextAutoSave = true;
+        renderRicambi();
+        renderSelectedRicambi();
+        updateHiddenRicambiFields();
+
+        const banner = document.getElementById('draft-banner');
+        const text = document.getElementById('draft-banner-text');
+        if (banner && text) {
+            const when = new Date(draft.timestamp).toLocaleString('it-IT', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            text.textContent = `Bozza ripristinata (${when}).`;
+            banner.classList.remove('d-none');
+            banner.classList.add('d-flex');
+        }
+        updateDraftStatus(draft.timestamp);
+        showToast('Bozza ripristinata.', 'success');
+    }
+
+    function draftHasContent(draft) {
+        if (!draft) return false;
+        const fields = draft.fields || {};
+        return Boolean(
+            (fields.titolo || '').trim() ||
+            (fields.descrizione || '').trim() ||
+            (fields.note_interne || '').trim() ||
+            (draft.cliente_nome || '').trim() ||
+            (draft.macchine || []).length ||
+            Object.keys(draft.ricambi || {}).length
+        );
     }
 
     function checkDraft() {
-        const draft = localStorage.getItem('ticket_draft_new');
-        if (draft) {
-            const data = JSON.parse(draft);
-            if (Date.now() - data.timestamp < 3600000) { // 1 hour
-                // Optional: ask user if they want to restore
-            }
-        }
+        const draft = getDraft();
+        if (!draftHasContent(draft)) return;
+        restoreDraft(draft);
     }
+
+    document.getElementById('draft-discard-btn')?.addEventListener('click', () => {
+        discardDraft();
+        const status = document.getElementById('draft-status');
+        if (status) {
+            status.textContent = '';
+            status.classList.add('d-none');
+        }
+        showToast('Bozza scartata.', 'info');
+    });
+    document.getElementById('ticketForm')?.addEventListener('input', scheduleAutoSave);
+    document.getElementById('ticketForm')?.addEventListener('change', scheduleAutoSave);
+    document.getElementById('ticketForm')?.addEventListener('submit', () => {
+        if (openTicketsConfirmed || !isNewTicket) {
+            discardDraft();
+        }
+    });
+
+    document.getElementById('attachment-input')?.addEventListener('change', function () {
+        const list = document.getElementById('attachment-preview');
+        if (!list) return;
+        list.innerHTML = '';
+        const files = Array.from(this.files || []);
+        if (!files.length) {
+            list.classList.add('d-none');
+            return;
+        }
+        files.forEach(file => {
+            const item = document.createElement('li');
+            const isImage = (file.type || '').startsWith('image/');
+            item.className = 'd-flex align-items-center gap-2 mb-1';
+            const icon = document.createElement('i');
+            icon.className = `bi ${isImage ? 'bi-image' : 'bi-file-earmark'} text-primary`;
+            const name = document.createElement('span');
+            name.className = 'text-truncate';
+            name.textContent = file.name;
+            item.append(icon, name);
+            if (isImage) {
+                const hint = document.createElement('span');
+                hint.className = 'text-muted';
+                hint.textContent = '→ WebP';
+                item.append(hint);
+            }
+            list.appendChild(item);
+        });
+        list.classList.remove('d-none');
+    });
 </script>
 {% endblock %}
 

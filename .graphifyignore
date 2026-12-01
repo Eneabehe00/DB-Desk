@@ -1,0 +1,14 @@
+# Dati di runtime e sensibili: fuori dal grafo
+.env
+env.txt
+*.csv
+*.pdf
+*.xlsx
+*.docx
+uploads/
+backups/
+exports/
+logs/
+__pycache__/
+app/last_email_check.txt
+graphify-out/

@@ -185,19 +185,44 @@ def _clean_email_body(body: str) -> str:
 def _save_attachment_from_part(ticket_id: int, part) -> None:
     filename = part.get_filename() or f"attachment_{uuid.uuid4().hex}"
     original_name = secure_filename(filename)
-    unique_name = f"{ticket_id}_{uuid.uuid4().hex}_{original_name}"
     content = part.get_payload(decode=True)
     if not content:
         return
-    save_path = os.path.join(current_app.config['ATTACHMENTS_FOLDER'], unique_name)
-    with open(save_path, 'wb') as f:
-        f.write(content)
+
     from app.models.ticket_attachment import TicketAttachment
+    from app.utils.image_attachment import compress_image_to_webp, is_image_filename, webp_display_name
+
+    folder = current_app.config['ATTACHMENTS_FOLDER']
+    os.makedirs(folder, exist_ok=True)
+
+    if is_image_filename(original_name):
+        display_name = webp_display_name(original_name)
+        unique_name = f"{ticket_id}_{uuid.uuid4().hex}_{display_name}"
+        save_path = os.path.join(folder, unique_name)
+        try:
+            compress_image_to_webp(content, save_path)
+            content_type = 'image/webp'
+        except Exception:
+            current_app.logger.exception('Conversione WebP allegato email fallita')
+            unique_name = f"{ticket_id}_{uuid.uuid4().hex}_{original_name}"
+            save_path = os.path.join(folder, unique_name)
+            with open(save_path, 'wb') as f:
+                f.write(content)
+            display_name = original_name
+            content_type = part.get_content_type()
+    else:
+        display_name = original_name
+        unique_name = f"{ticket_id}_{uuid.uuid4().hex}_{original_name}"
+        save_path = os.path.join(folder, unique_name)
+        with open(save_path, 'wb') as f:
+            f.write(content)
+        content_type = part.get_content_type()
+
     attach = TicketAttachment(
         ticket_id=ticket_id,
-        filename=original_name,
+        filename=display_name,
         stored_filename=unique_name,
-        content_type=part.get_content_type(),
+        content_type=content_type,
         size_bytes=os.path.getsize(save_path),
         uploaded_by_id=_get_system_user_id()
     )

@@ -1,7 +1,17 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, BooleanField, SubmitField, SelectField
+from wtforms import StringField, TextAreaField, BooleanField, SubmitField, SelectField, TimeField
 from wtforms.validators import DataRequired, Email, Length, Optional, Regexp, ValidationError
 from app.models.cliente import Cliente
+
+
+class OptionalTimeField(TimeField):
+    """TimeField che accetta stringa vuota senza errore."""
+
+    def process_formdata(self, valuelist):
+        if not valuelist or not (valuelist[0] or '').strip():
+            self.data = None
+            return
+        super().process_formdata(valuelist)
 
 
 class ClienteForm(FlaskForm):
@@ -25,10 +35,23 @@ class ClienteForm(FlaskForm):
         DataRequired(message='L\'email è obbligatoria'),
         Email(message='Inserisci un indirizzo email valido')
     ])
+
+    pec = StringField('PEC', validators=[
+        Optional(),
+        Email(message='Inserisci una PEC valida')
+    ])
     
     telefono = StringField('Telefono', validators=[Optional()])
-    
-    cellulare = StringField('Cellulare', validators=[Optional()])
+
+    cellulare = StringField('Cellulare 1', validators=[Optional()])
+    cellulare_2 = StringField('Cellulare 2', validators=[Optional()])
+    cellulare_3 = StringField('Cellulare 3', validators=[Optional()])
+
+    telefono_2 = StringField('Telefono secondario', validators=[Optional()])
+
+    referente = StringField('Referente', validators=[Optional()])
+
+    codice_punto_vendita = StringField('Codice punto vendita', validators=[Optional()])
     
     indirizzo = StringField('Indirizzo', validators=[Optional()])
     
@@ -73,6 +96,16 @@ class ClienteForm(FlaskForm):
     ])
     
     paese = StringField('Paese', validators=[Optional()], default='Italia')
+
+    tipo_contratto = SelectField('Tipo di contratto', choices=[
+        ('Nessun contratto', 'Nessun contratto'),
+        ('Assistenza Hardware', 'Assistenza Hardware'),
+        ('Assistenza Software', 'Assistenza Software'),
+        ('Assistenza completa', 'Assistenza completa'),
+    ], default='Nessun contratto', validators=[Optional()])
+
+    fascia_oraria_inizio = OptionalTimeField('Dalle', validators=[Optional()], format='%H:%M')
+    fascia_oraria_fine = OptionalTimeField('Alle', validators=[Optional()], format='%H:%M')
     
     settore = StringField('Settore di Attività', validators=[Optional()])
     
@@ -105,7 +138,7 @@ class ClienteFilterForm(FlaskForm):
     """Form per filtri nella pagina lista clienti"""
     
     search = StringField('Ricerca', validators=[Optional()],
-                        description='Cerca nella ragione sociale, email o città')
+                        description='Cerca per nome, telefono, P.IVA, codice, città o referente')
     
     settore = StringField('Settore', validators=[Optional()])
     

@@ -1,12 +1,13 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, abort
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
-from sqlalchemy import or_, and_
+from urllib.parse import urlencode
 from app import db
 from app.models.cliente import Cliente
 from app.models.ticket import Ticket
 from app.models.macchina import Macchina
+from app.models.foglio_tecnico import FoglioTecnico
 from app.forms.cliente import ClienteForm, ClienteFilterForm
-from app.utils.permissions import PermissionManager
+from app.utils.client_search import apply_clienti_search, search_clienti, cliente_search_payload
 
 clients_bp = Blueprint('clients', __name__)
 
@@ -24,12 +25,7 @@ def list_clients():
     search_term = request.args.get('search', '').strip()
     if search_term:
         form.search.data = search_term
-        search_pattern = f"%{search_term}%"
-        query = query.filter(or_(
-            Cliente.ragione_sociale.like(search_pattern),
-            Cliente.email.like(search_pattern),
-            Cliente.citta.like(search_pattern)
-        ))
+        query = apply_clienti_search(query, search_term)
     
     settore_filter = request.args.get('settore', '').strip()
     if settore_filter:
@@ -54,8 +50,17 @@ def list_clients():
     clienti = query.order_by(Cliente.ragione_sociale.asc()).paginate(
         page=page, per_page=per_page, error_out=False
     )
+
+    pagination_params = request.args.to_dict()
+    pagination_params.pop('page', None)
+    query_string_no_page = urlencode(pagination_params) if pagination_params else ''
     
-    return render_template('clients/list.html', clienti=clienti, form=form)
+    return render_template(
+        'clients/list.html',
+        clienti=clienti,
+        form=form,
+        query_string_no_page=query_string_no_page
+    )
 
 
 @clients_bp.route('/new', methods=['GET', 'POST'])
@@ -71,13 +76,22 @@ def new_client():
             department_id=1,  # Assegna sempre al reparto "Generale" per condivisione
             codice_fiscale=form.codice_fiscale.data.upper() if form.codice_fiscale.data else None,
             partita_iva=form.partita_iva.data if form.partita_iva.data else None,
+            pec=form.pec.data,
             telefono=form.telefono.data,
             cellulare=form.cellulare.data,
+            cellulare_2=form.cellulare_2.data,
+            cellulare_3=form.cellulare_3.data,
+            telefono_2=form.telefono_2.data,
+            referente=form.referente.data,
+            codice_punto_vendita=form.codice_punto_vendita.data,
             indirizzo=form.indirizzo.data,
             cap=form.cap.data,
             citta=form.citta.data,
             provincia=form.provincia.data if form.provincia.data else None,
             paese=form.paese.data or 'Italia',
+            tipo_contratto=form.tipo_contratto.data or 'Nessun contratto',
+            fascia_oraria_inizio=form.fascia_oraria_inizio.data,
+            fascia_oraria_fine=form.fascia_oraria_fine.data,
             settore=form.settore.data,
             note=form.note.data,
             is_active=form.is_active.data
@@ -109,17 +123,50 @@ def view_client(id):
         'chiusi': cliente.tickets.filter_by(stato='Chiuso').count()
     }
     
-    # Ultimi ticket del cliente
-    ultimi_tickets = cliente.tickets.order_by(Ticket.created_at.desc()).limit(10).all()
+    fogli_tecnici = FoglioTecnico.query.filter_by(cliente_id=cliente.id).order_by(
+        FoglioTecnico.data_intervento.desc()
+    ).limit(50).all()
 
-    # Macchine assegnate al cliente
+    tickets_storico = cliente.tickets.order_by(Ticket.created_at.desc()).limit(80).all()
     macchine_assegnate = Macchina.query.filter_by(cliente_id=cliente.id).order_by(Macchina.codice).all()
+
+    storico_interventi = []
+    for ticket in tickets_storico:
+        storico_interventi.append({
+            'tipo': 'ticket',
+            'data': ticket.ora_inizio_lavoro or ticket.created_at,
+            'created_at': ticket.created_at,
+            'closed_at': ticket.closed_at,
+            'ora_inizio': ticket.ora_inizio_lavoro,
+            'ora_fine': ticket.ora_fine_lavoro,
+            'numero': ticket.numero_ticket,
+            'titolo': ticket.titolo,
+            'stato': ticket.stato,
+            'tecnico': ticket.assigned_to.full_name if ticket.assigned_to else None,
+            'url': url_for('tickets.view_ticket', id=ticket.id),
+        })
+    for foglio in fogli_tecnici:
+        storico_interventi.append({
+            'tipo': 'foglio',
+            'data': foglio.data_intervento or foglio.created_at,
+            'created_at': foglio.created_at,
+            'closed_at': foglio.completed_at,
+            'ora_inizio': foglio.data_intervento,
+            'ora_fine': None,
+            'numero': foglio.numero_foglio,
+            'titolo': foglio.titolo or 'Foglio tecnico',
+            'stato': foglio.stato,
+            'tecnico': foglio.tecnico.full_name if foglio.tecnico else None,
+            'url': url_for('fogli_tecnici.view', id=foglio.id),
+        })
+    storico_interventi.sort(key=lambda item: item['data'] or item['created_at'], reverse=True)
 
     return render_template('clients/detail.html',
                          cliente=cliente,
                          tickets_stats=tickets_stats,
-                         ultimi_tickets=ultimi_tickets,
-                         macchine_assegnate=macchine_assegnate)
+                         macchine_assegnate=macchine_assegnate,
+                         storico_interventi=storico_interventi,
+                         fogli_tecnici_count=len(fogli_tecnici))
 
 
 @clients_bp.route('/<int:id>/edit', methods=['GET', 'POST'])
@@ -134,13 +181,22 @@ def edit_client(id):
         cliente.email = form.email.data
         cliente.codice_fiscale = form.codice_fiscale.data.upper() if form.codice_fiscale.data else None
         cliente.partita_iva = form.partita_iva.data if form.partita_iva.data else None
+        cliente.pec = form.pec.data
         cliente.telefono = form.telefono.data
         cliente.cellulare = form.cellulare.data
+        cliente.cellulare_2 = form.cellulare_2.data
+        cliente.cellulare_3 = form.cellulare_3.data
+        cliente.telefono_2 = form.telefono_2.data
+        cliente.referente = form.referente.data
+        cliente.codice_punto_vendita = form.codice_punto_vendita.data
         cliente.indirizzo = form.indirizzo.data
         cliente.cap = form.cap.data
         cliente.citta = form.citta.data
         cliente.provincia = form.provincia.data if form.provincia.data else None
         cliente.paese = form.paese.data or 'Italia'
+        cliente.tipo_contratto = form.tipo_contratto.data or 'Nessun contratto'
+        cliente.fascia_oraria_inizio = form.fascia_oraria_inizio.data
+        cliente.fascia_oraria_fine = form.fascia_oraria_fine.data
         cliente.settore = form.settore.data
         cliente.note = form.note.data
         cliente.is_active = form.is_active.data
@@ -222,8 +278,10 @@ def export_clients():
     
     # Header
     writer.writerow([
-        'Ragione Sociale', 'Codice Fiscale', 'Partita IVA', 'Email', 'Telefono',
-        'Cellulare', 'Indirizzo', 'CAP', 'Città', 'Provincia', 'Paese',
+        'Ragione Sociale', 'Codice Punto Vendita', 'Referente', 'Codice Fiscale',
+        'Partita IVA', 'Email', 'PEC', 'Telefono', 'Cellulare 1', 'Cellulare 2', 'Cellulare 3', 'Telefono 2',
+        'Indirizzo', 'CAP', 'Città', 'Provincia', 'Paese',
+        'Tipo Contratto', 'Fascia Oraria',
         'Settore', 'Attivo', 'Ticket Totali', 'Ticket Aperti', 'Data Creazione'
     ])
     
@@ -232,16 +290,24 @@ def export_clients():
     for cliente in clienti:
         writer.writerow([
             cliente.ragione_sociale,
+            cliente.codice_punto_vendita or '',
+            cliente.referente or '',
             cliente.codice_fiscale or '',
             cliente.partita_iva or '',
             cliente.email,
+            cliente.pec or '',
             cliente.telefono or '',
             cliente.cellulare or '',
+            cliente.cellulare_2 or '',
+            cliente.cellulare_3 or '',
+            cliente.telefono_2 or '',
             cliente.indirizzo or '',
             cliente.cap or '',
             cliente.citta or '',
             cliente.provincia or '',
             cliente.paese or '',
+            cliente.tipo_contratto or 'Nessun contratto',
+            cliente.fascia_oraria_label,
             cliente.settore or '',
             'Sì' if cliente.is_active else 'No',
             cliente.ticket_count,
@@ -306,26 +372,10 @@ def clients_stats():
 def api_search_clients():
     """API per la ricerca dei clienti"""
     query = request.args.get('q', '').strip()
-    
-    # Se la query è vuota, restituisci tutti i clienti attivi (limitati)
+
     if not query:
         clienti = Cliente.query.filter_by(is_active=True).order_by(Cliente.ragione_sociale).limit(50).all()
     else:
-        search_pattern = f"%{query}%"
-        clienti = Cliente.query.filter(
-            and_(
-                Cliente.is_active == True,
-                or_(
-                    Cliente.ragione_sociale.like(search_pattern),
-                    Cliente.email.like(search_pattern),
-                    Cliente.partita_iva.like(search_pattern)
-                )
-            )
-        ).order_by(Cliente.ragione_sociale).limit(20).all()
-    
-    return jsonify([{
-        'id': c.id,
-        'ragione_sociale': c.ragione_sociale,
-        'email': c.email,
-        'text': c.ragione_sociale
-    } for c in clienti])
+        clienti = search_clienti(query, active_only=True, limit=25)
+
+    return jsonify([cliente_search_payload(c) for c in clienti])
